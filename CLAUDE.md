@@ -27,6 +27,7 @@ Only permanent free tiers. No paid services. The one card-gated service allowed 
 - **CRUD goes straight to Supabase under RLS.** Dashboard numbers come from Postgres views/RPC functions (`monthly_summary`, `budget_vs_actual`, `spend_by_category`), not JS aggregation.
 - **Anything smart lives in FastAPI:** ingestion webhooks, parsing, prices, AI. FastAPI uses the Supabase service-role key server-side only; never expose it to the browser.
 - Phase 1 FastAPI is just `/health`, to prove the deploy pipeline.
+- **FastAPI endpoints are contract-first (D-18).** Write the endpoint's OpenAPI contract in the story PR before implementing it. `api/openapi.json` is committed and is the source of truth; CI fails on drift. Swagger UI stays on at `/docs`. Supabase CRUD stays direct and is not wrapped in FastAPI.
 
 ## Data rules
 - Every user-owned table has `user_id` and an RLS policy `user_id = auth.uid()`. No table ships without RLS and a test for it.
