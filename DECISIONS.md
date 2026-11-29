@@ -92,14 +92,14 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** S3 is a few one-time clicks and the Supabase provider is immature; S5 is fiddly IAM work where code is reviewable and repeatable.
 - **Consequences:** S5 gets Terraform tasks when we plan it. Billing account and card setup stay manual.
 
-### D-20 (2026-11-29) Real spending cut-off on GCP
-- **Context:** GCP budgets only send alerts; they never stop spending. Owner requires a real cut-off.
-- **Decision:** Console budget alert (3.4) now; in S5 add a Terraform-managed kill-switch: budget -> Pub/Sub topic -> Cloud Function that detaches the billing account from the project at the limit (tasks 5.6, 5.7). First defences remain Cloud Run max 2 instances and scale-to-zero.
-- **Why:** Alert-only leaves a real risk of an unbounded bill on a card-gated account.
-- **Consequences:** Billing data lags by hours, so a small overshoot is possible. Detaching billing stops **every** app in the project, which conflicts with the shared `ranganath-project`. Decide in 5.6 whether this app gets its own dedicated GCP project (recommended).
+### D-20 (2026-11-29) Real spending cut-off on GCP (revised same day)
+- **Context:** GCP budgets of type "alerts only" never stop spending. Owner requires a real cut-off. While researching we found GCP's native **spend cap enforcement** (Budgets and caps), which supports Cloud Run.
+- **Original idea (dropped):** Terraform kill-switch, budget -> Pub/Sub -> Cloud Function that detaches billing from the project. Dropped because it stops every app in the shared project and needs custom code.
+- **Decision:** (1) Keep the existing ₹100 monthly alert (3.4). (2) Create a **spend-cap budget scoped to Cloud Run only in `ranganath-project`** (new task 3.8, after the Cloud Run API is enabled in 3.5). (3) In S5, manage it as code only if Terraform supports spend caps, otherwise document the manual console step (5.6), and verify it works (5.7). First defences remain Cloud Run max 2 instances and scale-to-zero.
+- **Why:** Native, no custom code, scoped to one service so it never pauses the owner's other apps; resumes automatically next month.
+- **Consequences / limits:** Not a hard cap: usage reporting lags and overage in that window is billed. Uses estimated list prices (ignores credits). Does not pause fixed charges of persistent resources (e.g. storage), and only covers the capped service, so Artifact Registry storage is kept small by image pruning. Check GA status and exact behaviour in 3.7. Dedicated GCP project is no longer required for this.
 
 ## Open questions / parked
-- GCP project for this app: dedicated project vs shared `ranganath-project` (needed for the kill-switch, task 5.6).
 - Verify current free-tier limits (Supabase, Cloud Run, Vercel Hobby, GitHub Actions) at setup.
 - LLM provider choice for Phase 4 (check no-training terms).
 - SMS forwarder choice (Android vs iOS support for testers).
