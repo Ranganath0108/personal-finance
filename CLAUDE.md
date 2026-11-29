@@ -79,6 +79,8 @@ Done when a new tester can sign up, add accounts, log transactions, set budgets 
 - **One commit per task.** Message starts with the task number and title (e.g. `1.3 Add stub README`). Tick the task in `plan/phase-1.md` in the same commit.
 - **No Claude attribution.** Never add `Co-Authored-By: Claude` (or any Claude/Anthropic co-author or "Generated with" line) to commit messages or PR descriptions. Commits are authored by the repo-local git identity only.
 - Commit identity is repo-local (`git config --local`); never touch the global git config.
+- **Branch per story, PR per story.** Work on `story/s<N>-<name>` cut from `main`, one commit per task. When a story's last task is done, tell the user and ask before opening the PR (title = story name, description lists the tasks, no Claude attribution). The user reviews and merges; then update local `main` and cut the next story branch.
+- **Exception, bootstrap:** tasks 1.1-1.5 (no remote yet) go directly on `main`. From 1.6 onward, use story branches.
 - Don't push, create remotes or open PRs without asking first.
 
 ## Working style
