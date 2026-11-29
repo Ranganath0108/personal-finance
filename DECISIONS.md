@@ -76,6 +76,7 @@ Format: **Context / Options / Decision / Why / Consequences**.
 
 ### D-17 (2026-11-29) Git workflow
 - **Decision:** Repo-local author identity (personal username/email); no Claude co-author or "Generated with" lines anywhere; one commit per task; one branch (`story/s<N>-<name>`) and one PR per story; tasks 1.1-1.5 go straight on `main` as bootstrap. **Claude asks for approval before every commit**, and before any push, remote or PR.
+- Never push directly to `main`; changes reach `main` only via a PR from a feature/temporary branch (added 2026-11-29). Only exception: the one-time initial push into the empty GitHub repo, with explicit approval.
 - **Why:** Owner wants full control of history and clean, reviewable, story-sized PRs.
 - **Consequences:** Rules live in CLAUDE.md "Git conventions" and apply to all future sessions.
 
