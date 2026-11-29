@@ -105,9 +105,25 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** Zero setup, no tokens or secrets, no card; previews come free. The switch later is small (turn off auto-deploy, add token and IDs as GitHub secrets).
 - **Consequences:** Vercel deploys independently of GitHub Actions checks until the switch. Only the `web` app is imported; the API goes to Cloud Run. Hobby plan is non-commercial.
 
+## Free-tier limits (verified 2026-11-29, task 3.7)
+Re-check before relying on any number; providers change them. Sources are the providers' own pages.
+
+| Service | Limit that matters to us |
+|---|---|
+| Supabase Free | 500 MB database per project, 50,000 MAU, 5 GB egress, max 2 active free projects. **Project pauses after about a week of low activity** (email warning first; paused projects can be restored for 90 days). Needs a keep-alive (task 13.3). Sources: supabase.com/pricing, supabase.com/kb/faqs/platform/free-project-pausing |
+| GCP Cloud Run (always free) | Request-based billing: 2M requests, 180,000 vCPU-seconds, 360,000 GiB-seconds per month, **aggregated per billing account** (all projects share it). Source: cloud.google.com/run/pricing |
+| GCP free trial | 90 days / about ₹28,569 credit (shown in console). **If we do nothing when it ends, billing is disabled and resources are deleted after a 30-day grace period.** Upgrading to a paid billing account before then keeps resources and keeps the Always Free tier; we are then charged only above the free quota. Source: cloud.google.com/signup-faqs |
+| GCP spend caps | Per project and per single service, Cloud Run supported, not a hard cap (reporting lag), uses list prices, resets monthly. Source: docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps |
+| Vercel Hobby | Non-commercial use only; about 100 GB fast data transfer, 1M function invocations, 100 deployments/day, 10 GB deployment storage per month; Vercel may change or remove Hobby deployments. Sources: vercel.com/docs/plans/hobby, vercel.com/docs/limits |
+| GitHub Actions (Free, private repo) | Sources conflict: 2,000 minutes/month (pricing page) vs a dollar allowance of about $12 of compute (newer plans doc). Keep CI lean either way. Sources: github.com/pricing, docs.github.com/en/billing/concepts/product-billing/github-actions |
+
+**Action needed from owner:** the GCP trial started 2026-11-29, so it ends around **2027-02-27**. Before then, decide whether to upgrade the billing account (needed to keep Cloud Run running; stays at ₹0 within the free quota, protected by the ₹100 alert and the Cloud Run spend cap).
+
 ## Open questions / parked
 - Verify current free-tier limits (Supabase, Cloud Run, Vercel Hobby, GitHub Actions) at setup.
 - LLM provider choice for Phase 4 (check no-training terms).
 - SMS forwarder choice (Android vs iOS support for testers).
 - Keep-alive mechanism for Supabase pause (e.g. scheduled ping).
 - Gold and daily-price defaults in D-08 await explicit owner confirmation.
+- Upgrade the GCP billing account before the free trial ends (~2027-02-27) to keep Cloud Run running; decide timing.
+- GitHub Actions free allowance: 2,000 minutes vs dollar-based, check the live billing page when CI is written (S4).
