@@ -25,10 +25,11 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 3.1 Create Supabase project
 - [x] 3.2 `supabase init` and link to the project
 - [x] 3.3 Create GCP project (project ID: `ranganath-project`, org `ranganathswamy-ys-org`, shared personal project)
-- [ ] 3.4 Set GCP budget alert (~₹100)
+- [ ] 3.4 Set GCP budget alert (~₹100) (a "₹100 Monthly budget alert" already exists; verify its scope and notification email instead of creating another)
 - [ ] 3.5 Enable Cloud Run and Artifact Registry APIs
 - [ ] 3.6 Create and link Vercel project
-- [ ] 3.7 Re-verify free-tier limits; note results in DECISIONS.md
+- [ ] 3.7 Re-verify free-tier limits and spend-cap behaviour; note results in DECISIONS.md
+- [ ] 3.8 Create a spend-cap budget scoped to Cloud Run only in `ranganath-project` (after 3.5; D-20)
 
 ## S4 · CI (pull requests)
 - [ ] 4.1 Workflow: web lint + build
@@ -44,8 +45,8 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [ ] 5.3 Step: prune old images
 - [ ] 5.4 Workflow: `vercel deploy --prebuilt --prod`
 - [ ] 5.5 Workflow: apply Supabase migrations
-- [ ] 5.6 Terraform: GCP budget kill-switch (budget -> Pub/Sub -> Cloud Function that detaches billing at the limit); decide dedicated project vs shared `ranganath-project` first
-- [ ] 5.7 Test the kill-switch with a tiny test budget, then reset to the real limit
+- [ ] 5.6 Manage the Cloud Run spend cap as code if Terraform supports spend caps, otherwise document the manual console step (D-20)
+- [ ] 5.7 Verify the spend cap works with a tiny test cap (Cloud Run pauses), then lift it and restore the real limit
 
 ## S6 · Schema & RLS
 - [ ] 6.1 Migration: `profiles` + auto-create on signup
