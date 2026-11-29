@@ -22,7 +22,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 2.5 Export `api/openapi.json` from the FastAPI app (script + commit the file); Swagger stays at `/docs`
 
 ## S3 · Cloud accounts
-- [ ] 3.1 Create Supabase project
+- [x] 3.1 Create Supabase project
 - [ ] 3.2 `supabase init` and link to the project
 - [ ] 3.3 Create GCP project
 - [ ] 3.4 Set GCP budget alert (~₹100)
