@@ -23,7 +23,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 
 ## S3 · Cloud accounts
 - [x] 3.1 Create Supabase project
-- [ ] 3.2 `supabase init` and link to the project
+- [x] 3.2 `supabase init` and link to the project
 - [ ] 3.3 Create GCP project
 - [ ] 3.4 Set GCP budget alert (~₹100)
 - [ ] 3.5 Enable Cloud Run and Artifact Registry APIs
