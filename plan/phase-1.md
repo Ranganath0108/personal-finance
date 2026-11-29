@@ -27,7 +27,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 3.3 Create GCP project (project ID: `ranganath-project`, org `ranganathswamy-ys-org`, shared personal project)
 - [x] 3.4 Set GCP budget alert (~₹100) (a "₹100 Monthly budget alert" already exists; verify its scope and notification email instead of creating another)
 - [x] 3.5 Enable Cloud Run and Artifact Registry APIs
-- [ ] 3.6 Create and link Vercel project
+- [x] 3.6 Create and link Vercel project (project `personal-finance-web`, team `Ranganath_team` Hobby, root `web`, live at personal-finance-web-psi.vercel.app; Vercel Git integration deploys for now, see D-21)
 - [ ] 3.7 Re-verify free-tier limits and spend-cap behaviour; note results in DECISIONS.md
 - [ ] 3.8 Create a spend-cap budget scoped to Cloud Run only in `ranganath-project` (after 3.5; D-20)
 

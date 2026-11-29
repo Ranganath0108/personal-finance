@@ -99,6 +99,12 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** Native, no custom code, scoped to one service so it never pauses the owner's other apps; resumes automatically next month.
 - **Consequences / limits:** Not a hard cap: usage reporting lags and overage in that window is billed. Uses estimated list prices (ignores credits). Does not pause fixed charges of persistent resources (e.g. storage), and only covers the capped service, so Artifact Registry storage is kept small by image pruning. Check GA status and exact behaviour in 3.7. Dedicated GCP project is no longer required for this.
 
+### D-21 (2026-11-29) Vercel deploys via its Git integration for now
+- **Options:** A) Vercel's own Git integration (auto prod deploy on `main`, preview per PR); B) GitHub Actions runs `vercel deploy --prebuilt`; also considered GitHub Pages (needs a public repo or paid plan, static export only) and Cloud Run (shares the GCP free quota, no PR previews).
+- **Decision:** Keep D-12 (Vercel Hobby). Use option A now: the project `personal-finance-web` (root directory `web`) deploys automatically. Switch to option B in S4/S5 (tasks 4.5, 5.4) when CI/CD is written, if we want strict ordering (migrations, then API, then web).
+- **Why:** Zero setup, no tokens or secrets, no card; previews come free. The switch later is small (turn off auto-deploy, add token and IDs as GitHub secrets).
+- **Consequences:** Vercel deploys independently of GitHub Actions checks until the switch. Only the `web` app is imported; the API goes to Cloud Run. Hobby plan is non-commercial.
+
 ## Open questions / parked
 - Verify current free-tier limits (Supabase, Cloud Run, Vercel Hobby, GitHub Actions) at setup.
 - LLM provider choice for Phase 4 (check no-training terms).
