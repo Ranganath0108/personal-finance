@@ -18,7 +18,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 2.1 Scaffold `web/` with create-next-app (TS, Tailwind, App Router)
 - [x] 2.2 Scaffold `api/` FastAPI with `/health`
 - [x] 2.3 Lint/format config: ESLint + Prettier (web), Ruff (api)
-- [ ] 2.4 `.env.example` for web and api (no secrets)
+- [x] 2.4 `.env.example` for web and api (no secrets)
 - [ ] 2.5 Export `api/openapi.json` from the FastAPI app (script + commit the file); Swagger stays at `/docs`
 
 ## S3 · Cloud accounts
