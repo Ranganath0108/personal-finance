@@ -15,7 +15,7 @@ Each task is one small sitting (minutes, not hours) with one checkable result. T
 
 ## S2 · App scaffolding
 Branch: `story/s2-app-scaffolding` (first story that gets a PR).
-- [ ] 2.1 Scaffold `web/` with create-next-app (TS, Tailwind, App Router)
+- [x] 2.1 Scaffold `web/` with create-next-app (TS, Tailwind, App Router)
 - [ ] 2.2 Scaffold `api/` FastAPI with `/health`
 - [ ] 2.3 Lint/format config: ESLint + Prettier (web), Ruff (api)
 - [ ] 2.4 `.env.example` for web and api (no secrets)
