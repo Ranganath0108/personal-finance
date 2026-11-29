@@ -92,7 +92,14 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** S3 is a few one-time clicks and the Supabase provider is immature; S5 is fiddly IAM work where code is reviewable and repeatable.
 - **Consequences:** S5 gets Terraform tasks when we plan it. Billing account and card setup stay manual.
 
+### D-20 (2026-11-29) Real spending cut-off on GCP
+- **Context:** GCP budgets only send alerts; they never stop spending. Owner requires a real cut-off.
+- **Decision:** Console budget alert (3.4) now; in S5 add a Terraform-managed kill-switch: budget -> Pub/Sub topic -> Cloud Function that detaches the billing account from the project at the limit (tasks 5.6, 5.7). First defences remain Cloud Run max 2 instances and scale-to-zero.
+- **Why:** Alert-only leaves a real risk of an unbounded bill on a card-gated account.
+- **Consequences:** Billing data lags by hours, so a small overshoot is possible. Detaching billing stops **every** app in the project, which conflicts with the shared `ranganath-project`. Decide in 5.6 whether this app gets its own dedicated GCP project (recommended).
+
 ## Open questions / parked
+- GCP project for this app: dedicated project vs shared `ranganath-project` (needed for the kill-switch, task 5.6).
 - Verify current free-tier limits (Supabase, Cloud Run, Vercel Hobby, GitHub Actions) at setup.
 - LLM provider choice for Phase 4 (check no-training terms).
 - SMS forwarder choice (Android vs iOS support for testers).

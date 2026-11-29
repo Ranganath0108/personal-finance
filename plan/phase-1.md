@@ -24,7 +24,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 ## S3 · Cloud accounts
 - [x] 3.1 Create Supabase project
 - [x] 3.2 `supabase init` and link to the project
-- [ ] 3.3 Create GCP project
+- [x] 3.3 Create GCP project (project ID: `ranganath-project`, org `ranganathswamy-ys-org`, shared personal project)
 - [ ] 3.4 Set GCP budget alert (~₹100)
 - [ ] 3.5 Enable Cloud Run and Artifact Registry APIs
 - [ ] 3.6 Create and link Vercel project
@@ -44,6 +44,8 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [ ] 5.3 Step: prune old images
 - [ ] 5.4 Workflow: `vercel deploy --prebuilt --prod`
 - [ ] 5.5 Workflow: apply Supabase migrations
+- [ ] 5.6 Terraform: GCP budget kill-switch (budget -> Pub/Sub -> Cloud Function that detaches billing at the limit); decide dedicated project vs shared `ranganath-project` first
+- [ ] 5.7 Test the kill-switch with a tiny test budget, then reset to the real limit
 
 ## S6 · Schema & RLS
 - [ ] 6.1 Migration: `profiles` + auto-create on signup
