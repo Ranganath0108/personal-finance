@@ -71,8 +71,13 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Decision:** CLAUDE.md is edited only with the owner's approval. This file records decisions and is updated as they happen (assistant tells the owner what was added).
 
 ### D-16 (2026-11-29) Plan folder, story by story
-- **Decision:** `plan/` holds one file per phase with stories (ID, goal, acceptance checklist, dependencies, status). Phase 1 is fully detailed (P1-01 to P1-12); Phases 2-4 are outlines refined when reached.
+- **Decision:** `plan/` holds one file per phase with stories (ID, goal, acceptance checklist, dependencies, status). Phase 1 is fully detailed (stories S1 to S13, with small numbered tasks; S2 = app scaffolding was split out of S1 on 2026-11-29); Phases 2-4 are outlines refined when reached.
 - **Why:** Plan story by story, phase by phase, without over-specifying distant phases.
+
+### D-17 (2026-11-29) Git workflow
+- **Decision:** Repo-local author identity (personal username/email); no Claude co-author or "Generated with" lines anywhere; one commit per task; one branch (`story/s<N>-<name>`) and one PR per story; tasks 1.1-1.5 go straight on `main` as bootstrap. **Claude asks for approval before every commit**, and before any push, remote or PR.
+- **Why:** Owner wants full control of history and clean, reviewable, story-sized PRs.
+- **Consequences:** Rules live in CLAUDE.md "Git conventions" and apply to all future sessions.
 
 ## Open questions / parked
 - Verify current free-tier limits (Supabase, Cloud Run, Vercel Hobby, GitHub Actions) at setup.
