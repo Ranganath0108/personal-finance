@@ -1,0 +1,82 @@
+# Decision Log
+
+Append new entries at the bottom of "Decisions". Never delete; mark reversed ones `Superseded by D-xx`.
+Format: **Context / Options / Decision / Why / Consequences**.
+
+## Decisions
+
+### D-01 (2026-11-29) Zero recurring infrastructure cost
+- **Context:** Personal project; hosting, DB, auth and jobs must all be free.
+- **Decision:** Only permanent free tiers. A card-gated service is acceptable only if its free tier is permanent and generous.
+- **Consequences:** Free-tier limits shape every choice below. Limits change, so verify before relying on one.
+
+### D-02 (2026-11-29) Four-phase roadmap
+- **Decision:** P1 cashflow and budgets; P2 multi-asset investments and net worth; P3 SMS/email ingestion and auto-categorisation; P4 AI assistant.
+- **Why:** Each phase is shippable alone; the architecture stays modular so later phases plug in.
+
+### D-03 (2026-11-29) Developer profile
+- **Decision:** Owner is a working full-stack developer (Java at work, Python too). No hand-holding on general concepts.
+
+### D-04 (2026-11-29) Backend: FastAPI (Python)
+- **Options:** FastAPI vs Spring Boot.
+- **Decision:** FastAPI.
+- **Why:** JVM needs far more RAM and has slow cold starts on free tiers. Python is better for parsing (Phase 3), LLM SDKs (Phase 4) and price libraries such as `yfinance` / `mftool` (Phase 2).
+
+### D-05 (2026-11-29) Multi-user from day one
+- **Context:** Only the owner at first, but many testers soon.
+- **Decision:** Real auth, `user_id` on every table, Postgres row-level security.
+- **Why:** Cheap now, a painful rewrite later.
+
+### D-06 (2026-11-29) UI: responsive web app, equal phone/desktop priority
+- **Decision:** Responsive web. Dark mode, offline support and quick-add expense are wanted but **later**; design for them (theme tokens, sync-tolerant API, lightweight add endpoint) without building them in Phase 1.
+
+### D-07 (2026-11-29) Pluggable bank/UPI parsers
+- **Context:** Support must scale to many testers' banks, not just the owner's.
+- **Decision:** One parse rule per bank/UPI format in a table (`parse_rules`); no per-bank code. Unmatched alerts go to an "unparsed" inbox. LLM fallback parser possible later.
+- **Alert sources:** Email and SMS both. SMS needs a phone-side forwarder (Android app / iOS Shortcut) posting to a webhook, since no free server-side SMS API exists. PDF/CSV statement upload is the accepted fallback.
+
+### D-08 (2026-11-29) Investments: manual entry first
+- **Decision:** Manual entry for stocks and MFs; CSV import later; **no auto-sync** (not realistically free in India). Daily closing price/NAV only. One generic "gold" asset type (covers physical, digital, SGB, ETF). FD/RD/bonds entered manually.
+- **Why:** Avoid bloat; the data model does not change when CSV is added.
+- **Status:** Prices-daily and generic-gold were defaulted by the assistant; owner has not objected.
+
+### D-09 (2026-11-29) AI privacy and autonomy
+- **Decision:** Anonymise before sending to a free-tier LLM API (category totals, amounts, dates, generic merchant; strip account numbers, names, UPI IDs, phones). Opt-in per user with consent. Provider must not train on our data (verify). Assistant is **suggest-and-approve**; it never changes data on its own.
+- **Why:** Local models are impractical on free hosting; raw data to a third party is too risky for testers' data.
+
+### D-10 (2026-11-29) Architecture: Supabase-centric (Option A)
+- **Options:** A) Supabase + FastAPI + hosted frontend; B) FastAPI monolith + Neon + own auth; C) self-hosted on Oracle Cloud Always Free (needs a card, self-ops).
+- **Decision:** A.
+- **Why:** Auth and RLS come built in; fastest MVP; data is standard Postgres so it is portable.
+- **Consequences:** Supabase free tier: ~500 MB DB, ~50k MAU, pauses after ~1 week inactive (mitigate with a keep-alive ping).
+
+### D-11 (2026-11-29) Backend hosting: GCP Cloud Run (not Render)
+- **Decision:** Cloud Run, scale-to-zero, max 2 instances, budget alert (~₹100), prune old images (Artifact Registry free tier 0.5 GB).
+- **Why:** Permanent free tier, 1-3 s cold starts (Render free is 30-60 s), best fit for GitHub Actions with Workload Identity Federation (no stored keys).
+- **Consequences:** Requires a credit card on the GCP billing account; overage is billed. Owner accepted.
+
+### D-12 (2026-11-29) Frontend: Next.js (App Router) on Vercel Hobby
+- **Options:** React + Vite SPA (assistant's recommendation) vs Next.js.
+- **Decision:** Next.js, chosen by owner.
+- **Consequences:** Hosting moves to Vercel Hobby (non-commercial; if monetised, move to Cloudflare via OpenNext or self-host on Cloud Run). Next.js is **UI only**; no business logic in its API routes.
+
+### D-13 (2026-11-29) CI/CD from day one
+- **Decision:** GitHub Actions: PR runs lint/test/build + Vercel preview; merge to main deploys Cloud Run, Vercel (`--prebuilt --prod`) and Supabase migrations.
+
+### D-14 (2026-11-29) Phase 1 schema
+- **Decision:** `profiles`, `accounts`, `categories` (NULL `user_id` = system default), `transactions` (income/expense/transfer; `source` + `external_ref` unique for dedupe; soft delete), `budgets` (unique per user/category/month). Money is `numeric(14,2)`, INR only. Dashboards via Postgres views/RPC. Later-phase tables are deferred but hooked.
+
+### D-15 (2026-11-29) Documentation process
+- **Decision:** No decision here is permanent. Any of them can be changed later: add a new entry, mark the old one `Superseded by D-xx`, and (with approval) update CLAUDE.md to match.
+- **Decision:** CLAUDE.md is edited only with the owner's approval. This file records decisions and is updated as they happen (assistant tells the owner what was added).
+
+### D-16 (2026-11-29) Plan folder, story by story
+- **Decision:** `plan/` holds one file per phase with stories (ID, goal, acceptance checklist, dependencies, status). Phase 1 is fully detailed (P1-01 to P1-12); Phases 2-4 are outlines refined when reached.
+- **Why:** Plan story by story, phase by phase, without over-specifying distant phases.
+
+## Open questions / parked
+- Verify current free-tier limits (Supabase, Cloud Run, Vercel Hobby, GitHub Actions) at setup.
+- LLM provider choice for Phase 4 (check no-training terms).
+- SMS forwarder choice (Android vs iOS support for testers).
+- Keep-alive mechanism for Supabase pause (e.g. scheduled ping).
+- Gold and daily-price defaults in D-08 await explicit owner confirmation.

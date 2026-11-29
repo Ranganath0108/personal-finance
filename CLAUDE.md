@@ -1,0 +1,79 @@
+# Personal Finance & AI Financial Assistant
+
+Web app to track cashflow and budgets, then investments, then auto-ingest bank/UPI alerts, then an AI advisor. Indian context (INR, UPI, FD/RD, MF, gold). Multi-user from day one (owner + testers).
+
+## Hard constraint: zero recurring cost
+Only permanent free tiers. No paid services. The one card-gated service allowed is GCP Cloud Run (permanent free tier) with a budget alert and max 2 instances. Free-tier limits change: verify before depending on one.
+
+## Stack (decided)
+| Layer | Choice |
+|---|---|
+| Frontend | Next.js (App Router) + TypeScript, Tailwind, Recharts, TanStack Query |
+| Frontend hosting | Vercel Hobby (non-commercial; if monetised, move to Cloudflare/OpenNext or Cloud Run) |
+| Auth + DB | Supabase (Postgres, Auth, RLS), `@supabase/ssr` |
+| Backend | FastAPI (Python) on GCP Cloud Run, scale-to-zero, max 2 instances |
+| Jobs | GitHub Actions cron (Phase 2+) |
+| CI/CD | GitHub Actions; GCP via Workload Identity Federation (no stored keys) |
+| AI (Phase 4) | Free-tier LLM API, anonymised input, suggest-and-approve |
+
+## Repo layout (monorepo)
+- `web/` Next.js app
+- `api/` FastAPI app
+- `supabase/migrations/` SQL migrations (source of truth for schema)
+- `.github/workflows/` CI/CD
+
+## Architecture rules
+- **Next.js is UI only.** Pages + Supabase auth. No business logic in Next.js API routes.
+- **CRUD goes straight to Supabase under RLS.** Dashboard numbers come from Postgres views/RPC functions (`monthly_summary`, `budget_vs_actual`, `spend_by_category`), not JS aggregation.
+- **Anything smart lives in FastAPI:** ingestion webhooks, parsing, prices, AI. FastAPI uses the Supabase service-role key server-side only; never expose it to the browser.
+- Phase 1 FastAPI is just `/health`, to prove the deploy pipeline.
+
+## Data rules
+- Every user-owned table has `user_id` and an RLS policy `user_id = auth.uid()`. No table ships without RLS and a test for it.
+- `categories.user_id IS NULL` = system default, readable by all.
+- Money is `numeric(14,2)`, INR only for now. Never use floats.
+- Soft-delete transactions (`deleted_at`).
+- `transactions` dedupe: unique `(user_id, source, external_ref)`; `source` is manual | sms | email | statement.
+- Schema changes only via migrations in `supabase/migrations/`.
+
+### Phase 1 tables
+`profiles`, `accounts` (bank/cash/credit_card/wallet), `categories`, `transactions` (income/expense/transfer), `budgets` (unique per user, category, month).
+
+### Deferred (hooks exist, do not build yet)
+- Phase 2: `instruments`, `holdings`, `holding_transactions`, `prices` (daily close/NAV only; one generic "gold" type). Manual entry first, CSV later. No auto-sync.
+- Phase 3: `raw_messages`, `parse_rules`. Parsers are pluggable: one rule row per bank/UPI format, never hardcoded per bank. Unmatched alerts go to an "unparsed" inbox. SMS needs a phone-side forwarder posting to the webhook; email via Gmail API/forwarding; PDF/CSV statement upload as fallback.
+- Phase 4: `ai_consents`, `ai_suggestions`. See AI rules below.
+
+## AI rules (Phase 4)
+- Opt-in per user with a consent screen.
+- Anonymise before sending: category totals, amounts, dates, generic merchant labels. Strip account numbers, names, UPI IDs, phone numbers.
+- Pick a provider whose free-tier terms don't train on our data.
+- Assistant is suggest-and-approve: it never changes money data on its own.
+
+## Later, but design for it now
+Dark mode (use theme tokens), offline/PWA sync, quick-add expense (lightweight endpoint). Do not build in Phase 1.
+
+## Pipeline (from day one)
+- PR: lint, tests, build Docker image, Vercel preview.
+- Merge to main: deploy FastAPI to Cloud Run, `vercel deploy --prebuilt --prod`, run Supabase migrations.
+- Delete old container images (Artifact Registry free tier is 0.5 GB).
+- Set a GCP budget alert (about 100 INR).
+
+## Phase 1 plan
+1. Foundations: repo, Supabase project, GCP project + budget alert, verify free-tier limits.
+2. Pipeline first (above).
+3. Schema + RLS migrations, seed default categories, RLS tests.
+4. Auth and responsive app shell, theme-ready.
+5. Accounts, transaction CRUD with filters, monthly category budgets.
+6. Dashboards: income vs expense, spend by category, budget vs actual, monthly trend.
+7. Tester readiness: demo data, empty/error states, invite flow.
+
+Done when a new tester can sign up, add accounts, log transactions, set budgets and see correct dashboards, with data isolated per user and every merge auto-deployed.
+
+## Documentation rules
+- **Ask before editing CLAUDE.md.** Whenever a decision, convention or constraint seems to warrant a CLAUDE.md change, propose the change and wait for approval. Never edit it silently.
+- **Log decisions in [DECISIONS.md](DECISIONS.md).** Each decision gets an entry (date, context, options considered, decision, why, consequences). Add entries as they are made during discussion or implementation; reversed decisions are marked superseded, never deleted. Adding entries to DECISIONS.md does not need prior approval, but tell the user what was added.
+- Open questions and parked ideas go in the "Open questions / parked" section of DECISIONS.md.
+
+## Working style
+Keep it minimal: no speculative abstractions, no scaffolding for later phases. Mark deliberate shortcuts with a `ponytail:` comment naming the ceiling and upgrade path. Developer is a Java/Python full-stack dev: explain Next.js/Supabase specifics, not general concepts.
