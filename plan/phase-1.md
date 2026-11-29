@@ -11,7 +11,7 @@ Each task is one small sitting (minutes, not hours) with one checkable result. T
 - [x] 1.2 Add `.gitignore` (node, python, env files, `.DS_Store`)
 - [x] 1.3 Add stub `README.md`
 - [x] 1.4 First commit (CLAUDE.md, DECISIONS.md, plan/, README, .gitignore)
-- [ ] 1.5 Create private GitHub repo and push (outward-facing: confirm first)
+- [x] 1.5 Create private GitHub repo and push (outward-facing: confirm first)
 
 ## S2 · App scaffolding
 Branch: `story/s2-app-scaffolding` (first story that gets a PR).
