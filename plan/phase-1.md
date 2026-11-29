@@ -29,7 +29,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 3.5 Enable Cloud Run and Artifact Registry APIs
 - [x] 3.6 Create and link Vercel project (project `personal-finance-web`, team `Ranganath_team` Hobby, root `web`, live at personal-finance-web-psi.vercel.app; Vercel Git integration deploys for now, see D-21)
 - [x] 3.7 Re-verify free-tier limits and spend-cap behaviour; note results in DECISIONS.md
-- [ ] 3.8 Create a spend-cap budget scoped to Cloud Run only in `ranganath-project` (after 3.5; D-20)
+- [x] 3.8 Create a spend-cap budget scoped to Cloud Run only in `ranganath-project` (after 3.5; D-20) (created `cloud-run-spend-cap`: ₹300 monthly, Cloud Run only, alerts 50/80/100%; tune the amount in 5.7)
 
 ## S4 · CI (pull requests)
 - [ ] 4.1 Workflow: web lint + build
