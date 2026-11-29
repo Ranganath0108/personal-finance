@@ -86,6 +86,12 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** Real API-first discipline at almost no cost. Supabase CRUD stays direct (D-10) and is covered by Supabase's own generated OpenAPI.
 - **Consequences:** New tasks 2.5 (export spec) and 4.6 (drift check).
 
+### D-19 (2026-11-29) Infrastructure as code: manual S3, Terraform for GCP in S5
+- **Options:** all manual; Terraform from the start; manual now and Terraform for GCP only when S5 starts.
+- **Decision:** S3 (accounts, projects, budget alert, Vercel link) is done manually. Terraform (or OpenTofu) is adopted in S5 for the GCP resources only (Workload Identity Federation, Artifact Registry, Cloud Run, service accounts, IAM), with state in a GCS bucket in the same project. No Terraform for Supabase or Vercel.
+- **Why:** S3 is a few one-time clicks and the Supabase provider is immature; S5 is fiddly IAM work where code is reviewable and repeatable.
+- **Consequences:** S5 gets Terraform tasks when we plan it. Billing account and card setup stay manual.
+
 ## Open questions / parked
 - Verify current free-tier limits (Supabase, Cloud Run, Vercel Hobby, GitHub Actions) at setup.
 - LLM provider choice for Phase 4 (check no-training terms).
