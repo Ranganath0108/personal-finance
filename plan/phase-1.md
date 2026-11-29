@@ -25,7 +25,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 3.1 Create Supabase project
 - [x] 3.2 `supabase init` and link to the project
 - [x] 3.3 Create GCP project (project ID: `ranganath-project`, org `ranganathswamy-ys-org`, shared personal project)
-- [ ] 3.4 Set GCP budget alert (~₹100) (a "₹100 Monthly budget alert" already exists; verify its scope and notification email instead of creating another)
+- [x] 3.4 Set GCP budget alert (~₹100) (a "₹100 Monthly budget alert" already exists; verify its scope and notification email instead of creating another)
 - [ ] 3.5 Enable Cloud Run and Artifact Registry APIs
 - [ ] 3.6 Create and link Vercel project
 - [ ] 3.7 Re-verify free-tier limits and spend-cap behaviour; note results in DECISIONS.md
