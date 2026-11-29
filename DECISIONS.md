@@ -80,6 +80,12 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** Owner wants full control of history and clean, reviewable, story-sized PRs.
 - **Consequences:** Rules live in CLAUDE.md "Git conventions" and apply to all future sessions.
 
+### D-18 (2026-11-29) Contract-first for FastAPI endpoints, Swagger on
+- **Options:** A) contract-first for FastAPI endpoints with committed `openapi.json` and a CI drift check; B) code-first with auto docs only; C) route all CRUD through FastAPI.
+- **Decision:** A. Swagger UI (`/docs`) and `/openapi.json` are on by default. Each FastAPI endpoint's OpenAPI contract is written in the story PR before the implementation; `api/openapi.json` is committed and CI fails on drift. Web types are generated from the spec once the web app calls FastAPI (Phase 3).
+- **Why:** Real API-first discipline at almost no cost. Supabase CRUD stays direct (D-10) and is covered by Supabase's own generated OpenAPI.
+- **Consequences:** New tasks 2.5 (export spec) and 4.6 (drift check).
+
 ## Open questions / parked
 - Verify current free-tier limits (Supabase, Cloud Run, Vercel Hobby, GitHub Actions) at setup.
 - LLM provider choice for Phase 4 (check no-training terms).

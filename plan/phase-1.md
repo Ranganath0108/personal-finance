@@ -19,6 +19,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 2.2 Scaffold `api/` FastAPI with `/health`
 - [ ] 2.3 Lint/format config: ESLint + Prettier (web), Ruff (api)
 - [ ] 2.4 `.env.example` for web and api (no secrets)
+- [ ] 2.5 Export `api/openapi.json` from the FastAPI app (script + commit the file); Swagger stays at `/docs`
 
 ## S3 · Cloud accounts
 - [ ] 3.1 Create Supabase project
@@ -34,6 +35,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [ ] 4.2 Workflow: api lint + test
 - [ ] 4.3 `api/Dockerfile`
 - [ ] 4.4 CI step: Docker build
+- [ ] 4.6 CI step: fail if `api/openapi.json` is out of date with the code (contract drift check)
 - [ ] 4.5 Vercel preview deploy per PR
 
 ## S5 · CD (merge to main)
