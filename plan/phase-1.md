@@ -10,7 +10,7 @@ Each task is one small sitting (minutes, not hours) with one checkable result. T
 - [x] 1.1 `git init` on branch `main`
 - [x] 1.2 Add `.gitignore` (node, python, env files, `.DS_Store`)
 - [ ] 1.3 Add stub `README.md`
-- [ ] 1.4 First commit (CLAUDE.md, DECISIONS.md, plan/, README, .gitignore)
+- [x] 1.4 First commit (CLAUDE.md, DECISIONS.md, plan/, README, .gitignore)
 - [ ] 1.5 Create private GitHub repo and push (outward-facing: confirm first)
 - [ ] 1.6 Scaffold `web/` with create-next-app (TS, Tailwind, App Router)
 - [ ] 1.7 Scaffold `api/` FastAPI with `/health`

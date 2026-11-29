@@ -75,5 +75,11 @@ Done when a new tester can sign up, add accounts, log transactions, set budgets 
 - **Log decisions in [DECISIONS.md](DECISIONS.md).** Each decision gets an entry (date, context, options considered, decision, why, consequences). Add entries as they are made during discussion or implementation; reversed decisions are marked superseded, never deleted. Adding entries to DECISIONS.md does not need prior approval, but tell the user what was added.
 - Open questions and parked ideas go in the "Open questions / parked" section of DECISIONS.md.
 
+## Git conventions
+- **One commit per task.** Message starts with the task number and title (e.g. `1.3 Add stub README`). Tick the task in `plan/phase-1.md` in the same commit.
+- **No Claude attribution.** Never add `Co-Authored-By: Claude` (or any Claude/Anthropic co-author or "Generated with" line) to commit messages or PR descriptions. Commits are authored by the repo-local git identity only.
+- Commit identity is repo-local (`git config --local`); never touch the global git config.
+- Don't push, create remotes or open PRs without asking first.
+
 ## Working style
 Keep it minimal: no speculative abstractions, no scaffolding for later phases. Mark deliberate shortcuts with a `ponytail:` comment naming the ceiling and upgrade path. Developer is a Java/Python full-stack dev: explain Next.js/Supabase specifics, not general concepts.
