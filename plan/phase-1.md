@@ -44,7 +44,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 5.1 `infra/bootstrap.sh` (run once by the owner): GCS state bucket, Workload Identity Federation pool and GitHub provider, read-only plan service account and apply service account (apply usable only from `refs/heads/main` of this repo) (run and verified; five GitHub variables set)
 - [x] 5.2 Verify Cloud Run and Artifact Registry free-tier rules for `asia-south1`; record in DECISIONS.md (Mumbai confirmed Tier 1 from Google; Artifact Registry quota only from third-party sources, mitigated by cleanup policy; see DECISIONS.md)
 - [x] 5.3 `infra/` Terraform skeleton with GCS backend; `terraform fmt` and `validate` in CI (local fmt and validate pass; CI runs on the first S5 PR)
-- [ ] 5.4 Workflow: `terraform plan` on PRs touching `infra/**` (plan service account, read-only)
+- [x] 5.4 Workflow: `terraform plan` on PRs touching `infra/**` (plan service account, read-only) (first real run happens on the S5 PR)
 - [ ] 5.5 Workflow: `terraform apply` on merge to `main` (apply service account, serialised, state locking)
 - [ ] 5.6 Terraform: Artifact Registry repo with an image cleanup policy
 - [ ] 5.7 Terraform: Cloud Run runtime service account (minimal roles)
