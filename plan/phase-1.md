@@ -61,7 +61,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 6.1 Migration: `profiles` + auto-create on signup (verified on local Supabase: signup trigger, RLS isolation, API exposure)
 - [x] 6.2 Migration: `accounts` (verified on local Supabase: RLS isolation, constraints, grants)
 - [x] 6.3 Migration: `categories` (NULL `user_id` = system) (verified on local Supabase)
-- [ ] 6.4 Migration: `transactions` (dedupe unique index, soft delete)
+- [x] 6.4 Migration: `transactions` (dedupe unique index, soft delete) (one row per transfer, composite keys to accounts; verified on local Supabase with pgTAP tests)
 - [ ] 6.5 Migration: `budgets`
 - [ ] 6.6 RLS policies for all tables
 - [ ] 6.7 Seed default categories
@@ -90,7 +90,7 @@ API first (contract-first, D-18), then the UI calls it. Task 8.5 comes before 8.
 - [ ] 8.5 API: accounts endpoints (list, create, edit/archive, balance), contract first
 
 ## S9 · Transactions
-API first (9.10 to 9.12), then the UI calls it. Transfers are written atomically by a Postgres function the API calls.
+API first (9.10 to 9.12), then the UI calls it. A transfer is a single row with two accounts (D-28).
 - [ ] 9.1 Add expense form
 - [ ] 9.2 List transactions (basic)
 - [ ] 9.3 Add income
@@ -101,7 +101,7 @@ API first (9.10 to 9.12), then the UI calls it. Transfers are written atomically
 - [ ] 9.8 Pagination
 - [ ] 9.9 Custom user categories
 - [ ] 9.10 API: transaction endpoints (create expense/income, list with filters and pagination, edit, soft-delete), contract first
-- [ ] 9.11 API: transfer endpoint that calls a Postgres function so both rows are written atomically
+- [ ] 9.11 API: transfer endpoint (a transfer is one row with two accounts, so no database function is needed; D-28)
 - [ ] 9.12 API: category endpoints (list system and own, create custom); reject a custom name that duplicates an active system default of the same kind (not enforced in the database)
 
 ## S10 · Budgets

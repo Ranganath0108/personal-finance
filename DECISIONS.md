@@ -146,6 +146,12 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** One place for validation and business rules, a documented OpenAPI contract for all CRUD, a layered backend the owner is comfortable with, and the same service later hosts ingestion and AI.
 - **Consequences:** More code than direct CRUD (an endpoint, contract and test per operation). Cloud Run cold starts after idle add a second or two to the first request, so the UI needs loading states (13.1). Free-tier use rises with every UI action but stays far below the 2M-request quota. S6 schema and RLS are unchanged and still the last line of defence. Plan updated: new API tasks in S7 to S11 (tasks 7.8, 7.9, 8.5, 9.10 to 9.12, 10.5, 11.6). CLAUDE.md architecture rules need updating (proposed to the owner, needs approval).
 
+### D-28 (2026-11-30) Transactions design
+- **Context:** Task 6.4, designed step by step with the owner.
+- **Decisions:** (1) A transfer is **one row** with two accounts (`account_id` = source, `to_account_id` = destination), not two linked rows. (2) `occurred_at` is a timestamp with time zone (IST for display); `note` is the only free-text field; no merchant/payee field. (3) A transaction's accounts are linked with **composite foreign keys** `(user_id, account_id)` so the database rejects another user's account. Categories use a plain foreign key because system categories have no owner; the API checks the category is a system one or the caller's own, and that its kind matches (9.10). (4) `kind` is locked after creation; other fields are editable; delete is soft (`deleted_at`). (5) Dedupe is unique `(user_id, source, external_ref)`; manual rows have no ref and can repeat.
+- **Options rejected:** two linked rows per transfer (more pairing logic); event sourcing (D-28 rationale: projections, extra tables and sync for a small free-tier app; the Phase 3 `raw_messages` log gives the replay benefit where it matters; a `transaction_history` audit table can be added later with a normal migration).
+- **Consequences:** Task 9.11 needs no database function (one row). Category-kind matching and system-duplicate names are API checks, not database constraints.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 
