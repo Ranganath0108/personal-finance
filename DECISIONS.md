@@ -132,6 +132,13 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Skipped:** "Require approval for all external contributors" for fork-PR workflows. GitHub's default for first-time contributors already requires approval, and `infra-plan` skips fork PRs. Revisit if outside contributions start.
 - **Consequences:** Nobody pushes to `main` directly. Every change, including plan ticks, goes through a PR. Raise the required approvals above 0 once a second maintainer exists. If a required job is renamed, update the ruleset or PRs will wait forever.
 
+### D-26 (2026-11-30) Database change conventions
+- **Context:** First migration (6.1). Questions raised: why plain SQL and not Liquibase, relational vs `jsonb`, who ran and who authored a change, concurrent runs, and running the same migrations on a plain Postgres in docker-compose later.
+- **Options:** (a) plain SQL via the Supabase CLI, (b) Liquibase or Flyway against Supabase's Postgres.
+- **Decision:** (a). Migrations are forward-only plain SQL in `supabase/migrations/`, applied only by CI on merge (6.9) with a `concurrency` group; conventions live in `supabase/README.md`. Each file carries a header (task, author, purpose). Core money data uses real columns; `jsonb` only for variable or as-received payloads (Phase 3 and 4). Migrations may depend only on a short list of Supabase objects (`anon`, `authenticated`, `service_role`, `auth.users`, `auth.uid()`) so a shim lets plain Postgres run them (task 6.10).
+- **Why:** The Supabase CLI already tracks applied versions and gives local reset and cloud push; Liquibase would add a JVM and a second tracking table. Relational columns give constraints, fast aggregates and a smaller database on the 500 MB free tier.
+- **Consequences:** No down migrations; fixes go forward. We found no evidence the Supabase CLI takes a database lock (not proven; source was not readable), so serialisation is ours: the workflow `concurrency` group and the ruleset's "up to date" requirement. A Postgres advisory lock stays a parked option if more people get database access. The history table records versions and statements, not authors, so authorship comes from the file header and git.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 

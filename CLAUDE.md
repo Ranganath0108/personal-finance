@@ -40,7 +40,7 @@ The GitHub repo is public. Never commit secrets, keys or tokens (project IDs and
 - Money is `numeric(14,2)`, INR only for now. Never use floats.
 - Soft-delete transactions (`deleted_at`).
 - `transactions` dedupe: unique `(user_id, source, external_ref)`; `source` is manual | sms | email | statement.
-- Schema changes only via migrations in `supabase/migrations/`.
+- Schema changes only via migrations in `supabase/migrations/`. Conventions in `supabase/README.md`: forward-only, header per file, applied only by CI, depend only on the listed Supabase objects (D-26).
 
 ### Phase 1 tables
 `profiles`, `accounts` (bank/cash/credit_card/wallet), `categories`, `transactions` (income/expense/transfer), `budgets` (unique per user, category, month).
