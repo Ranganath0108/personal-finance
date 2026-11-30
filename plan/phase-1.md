@@ -53,7 +53,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 5.10 Verify the Vercel production deploy on merge (D-21) (confirmed: Production deployment of 7d8ef3d on main, Ready, triggered by the S5 merge)
 - [x] 5.11 Cloud Run spend cap as code if Terraform supports it, otherwise document the manual step (D-20) (Terraform support unconfirmed and would need billing-account rights for tf-apply; kept manual and documented, see D-23)
 - [x] 5.12 Verify the spend cap with a tiny test cap, then restore the real limit (₹300) (dropped by decision: see D-24; the cap is trusted per Google docs, not live-tested)
-- [ ] 5.13 Turn on GitHub branch protection for `main` (require PR and passing `web-ci`/`api-ci`, no force push) and restrict fork-PR workflows, enable secret scanning and push protection
+- [x] 5.13 Turn on GitHub branch protection for `main` (require PR and passing `web-ci`/`api-ci`, no force push) and restrict fork-PR workflows, enable secret scanning and push protection (ruleset `protect-main` active, secret scanning and push protection on; fork-PR approval setting skipped, see D-25)
 
 (The Supabase migrations workflow moves to S6, after the first migration exists.)
 
