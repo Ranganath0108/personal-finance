@@ -59,7 +59,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 
 ## S6 · Schema & RLS
 - [x] 6.1 Migration: `profiles` + auto-create on signup (verified on local Supabase: signup trigger, RLS isolation, API exposure)
-- [ ] 6.2 Migration: `accounts`
+- [x] 6.2 Migration: `accounts` (verified on local Supabase: RLS isolation, constraints, grants)
 - [ ] 6.3 Migration: `categories` (NULL `user_id` = system)
 - [ ] 6.4 Migration: `transactions` (dedupe unique index, soft delete)
 - [ ] 6.5 Migration: `budgets`
