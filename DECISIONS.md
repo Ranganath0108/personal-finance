@@ -125,6 +125,13 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** Billing data lags by hours and the API scales to zero and costs almost nothing, so a tiny cap may not trip soon. An enforced cap cannot be edited or deleted until lifted, so a test could pause the live API until next month. The behaviour is documented by Google (D-23).
 - **Consequences:** The cap and its 50/80/100% alerts are trusted, not proven. The ₹100 budget alert and the free-tier usage stay the first line of defence; check the billing report now and then. Revisit if cost ever becomes non-trivial.
 
+### D-25 (2026-11-30) Branch protection on `main` (task 5.13)
+- **Context:** The repo is public and friends will contribute (D-22). `main` auto-deploys the API and applies Terraform, so it must only change through reviewed, tested PRs.
+- **Decision:** A GitHub ruleset `protect-main` on the default branch, no bypass actors (it applies to the owner too): pull request required with 0 approvals (a solo owner cannot approve their own PR), required checks `web`, `api`, `api-docker`, `infra` with "up to date before merging", no deletion, no force push. CI workflows `web-ci`, `api-ci` and `infra-ci` lost their `paths:` filters and got unique job names, because a required check that never runs blocks the PR. `infra-plan` stays path-filtered and is not required. Secret scanning and push protection are on.
+- **Extras GitHub enabled:** linear history and Copilot code review rules came on by default. Linear history is harmless (rebase-merge); Copilot review can be removed in the ruleset if unwanted.
+- **Skipped:** "Require approval for all external contributors" for fork-PR workflows. GitHub's default for first-time contributors already requires approval, and `infra-plan` skips fork PRs. Revisit if outside contributions start.
+- **Consequences:** Nobody pushes to `main` directly. Every change, including plan ticks, goes through a PR. Raise the required approvals above 0 once a second maintainer exists. If a required job is renamed, update the ruleset or PRs will wait forever.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 
