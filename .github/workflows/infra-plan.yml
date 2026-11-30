@@ -1,0 +1,45 @@
+name: infra-plan
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra-plan.yml"
+
+permissions:
+  contents: read
+  id-token: write # lets the job request a GitHub OIDC token for Workload Identity Federation
+
+concurrency:
+  group: infra-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    # Fork PRs get no variables and no OIDC token, so skip them.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.TF_PLAN_SA }}
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -input=false
+      # tf-plan is read-only, so it cannot write the state lock object: -lock=false.
+      # Safe here because plan never writes state; apply (5.5) takes the lock.
+      - name: Plan
+        run: terraform plan -input=false -no-color -lock=false | tee plan.txt
+      - name: Show plan in run summary
+        if: always()
+        run: |
+          {
+            echo '### terraform plan'
+            echo '```'
+            tail -n 200 plan.txt 2>/dev/null || echo 'no plan output'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
