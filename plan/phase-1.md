@@ -47,7 +47,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 5.4 Workflow: `terraform plan` on PRs touching `infra/**` (plan service account, read-only) (first real run happens on the S5 PR)
 - [x] 5.5 Workflow: `terraform apply` on merge to `main` (apply service account, serialised, state locking) (first real run after the S5 PR merges)
 - [x] 5.6 Terraform: Artifact Registry repo with an image cleanup policy (repo `api` in asia-south1, keeps 3 newest images; created on merge by 5.5)
-- [ ] 5.7 Terraform: Cloud Run runtime service account (minimal roles)
+- [x] 5.7 Terraform: Cloud Run runtime service account (minimal roles) (`api-runtime`, no roles in Phase 1)
 - [ ] 5.8 Terraform: Cloud Run service (scale to zero, max 2 instances, small CPU/memory, public)
 - [ ] 5.9 Workflow: on merge, build, push and deploy the API to Cloud Run, then smoke-test the live `/health`
 - [ ] 5.10 Verify the Vercel production deploy on merge (D-21)
