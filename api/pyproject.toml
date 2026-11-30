@@ -2,13 +2,14 @@
 name = "personal-finance-api"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["fastapi[standard]"]
+dependencies = ["fastapi", "uvicorn"]
 
 [dependency-groups]
 dev = [
     "pytest",
     "httpx",
     "ruff>=0.17.6",
+    "fastapi[standard]>=0.165.0",
 ]
 
 [tool.pytest.ini_options]

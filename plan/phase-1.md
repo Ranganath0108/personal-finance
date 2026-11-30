@@ -34,7 +34,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 ## S4 · CI (pull requests)
 - [x] 4.1 Workflow: web lint + build
 - [x] 4.2 Workflow: api lint + test
-- [ ] 4.3 `api/Dockerfile`
+- [x] 4.3 `api/Dockerfile`
 - [ ] 4.4 CI step: Docker build
 - [ ] 4.6 CI step: fail if `api/openapi.json` is out of date with the code (contract drift check)
 - [ ] 4.5 Vercel preview deploy per PR
