@@ -49,7 +49,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 5.6 Terraform: Artifact Registry repo with an image cleanup policy (repo `api` in asia-south1, keeps 3 newest images; created on merge by 5.5)
 - [x] 5.7 Terraform: Cloud Run runtime service account (minimal roles) (`api-runtime`, no roles in Phase 1)
 - [x] 5.8 Terraform: Cloud Run service (scale to zero, max 2 instances, small CPU/memory, public) (placeholder image until 5.9; created on merge by 5.5)
-- [ ] 5.9 Workflow: on merge, build, push and deploy the API to Cloud Run, then smoke-test the live `/health`
+- [x] 5.9 Workflow: on merge, build, push and deploy the API to Cloud Run, then smoke-test the live `/health` (job `api` in deploy.yml waits on job `infra`; deploy service account in Terraform; first real run after the S5 PR merges)
 - [ ] 5.10 Verify the Vercel production deploy on merge (D-21)
 - [ ] 5.11 Cloud Run spend cap as code if Terraform supports it, otherwise document the manual step (D-20)
 - [ ] 5.12 Verify the spend cap with a tiny test cap, then restore the real limit (₹300)
