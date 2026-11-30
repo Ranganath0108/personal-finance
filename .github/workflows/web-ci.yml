@@ -2,9 +2,6 @@ name: web-ci
 
 on:
   pull_request:
-    paths:
-      - "web/**"
-      - ".github/workflows/web-ci.yml"
 
 permissions:
   contents: read
@@ -15,6 +12,7 @@ concurrency:
 
 jobs:
   check:
+    name: web
     runs-on: ubuntu-latest
     defaults:
       run:

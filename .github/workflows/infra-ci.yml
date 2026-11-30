@@ -2,15 +2,13 @@ name: infra-ci
 
 on:
   pull_request:
-    paths:
-      - "infra/**"
-      - ".github/workflows/infra-ci.yml"
 
 permissions:
   contents: read
 
 jobs:
   check:
+    name: infra
     runs-on: ubuntu-latest
     defaults:
       run:

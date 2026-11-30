@@ -2,9 +2,6 @@ name: api-ci
 
 on:
   pull_request:
-    paths:
-      - "api/**"
-      - ".github/workflows/api-ci.yml"
 
 permissions:
   contents: read
@@ -15,6 +12,7 @@ concurrency:
 
 jobs:
   check:
+    name: api
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,6 +30,7 @@ jobs:
       - run: uv run pytest -q
 
   docker:
+    name: api-docker
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
