@@ -66,7 +66,8 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [ ] 6.6 RLS policies for all tables
 - [ ] 6.7 Seed default categories
 - [ ] 6.8 RLS tests: user A cannot touch user B's rows
-- [ ] 6.9 Workflow: apply Supabase migrations on merge to `main` (needs a Supabase access token and DB password as GitHub secrets)
+- [ ] 6.9 Workflow: apply Supabase migrations on merge to `main` (needs a Supabase access token and DB password as GitHub secrets) (one run at a time via a `concurrency` group)
+- [ ] 6.10 `docker-compose` Postgres with a small Supabase shim (roles, `auth.users`, `auth.uid()`) that runs all migrations; RLS tests (6.8) can then run in CI against plain Postgres
 
 ## S7 · Auth & app shell
 - [ ] 7.1 Supabase client setup (`@supabase/ssr`)
