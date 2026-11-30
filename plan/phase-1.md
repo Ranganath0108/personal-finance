@@ -32,7 +32,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 3.8 Create a spend-cap budget scoped to Cloud Run only in `ranganath-project` (after 3.5; D-20) (created `cloud-run-spend-cap`: ₹300 monthly, Cloud Run only, alerts 50/80/100%; tune the amount in 5.7)
 
 ## S4 · CI (pull requests)
-- [ ] 4.1 Workflow: web lint + build
+- [x] 4.1 Workflow: web lint + build
 - [ ] 4.2 Workflow: api lint + test
 - [ ] 4.3 `api/Dockerfile`
 - [ ] 4.4 CI step: Docker build
