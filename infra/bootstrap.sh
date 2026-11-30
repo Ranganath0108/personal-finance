@@ -135,6 +135,20 @@ done
 retry gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
   --member "serviceAccount:${APPLY_EMAIL}" --role roles/storage.objectAdmin --format=none
 
+echo "== Initial empty Terraform state =="
+# tf-plan cannot write the state file, and Terraform tries to create it on first init.
+# Seed an empty one once so PR plans work before the first apply. --no-clobber means a
+# real state file is never overwritten.
+STATE_OBJECT="gs://$BUCKET/terraform/state/default.tfstate"
+if [ "$DRY_RUN" = 1 ]; then
+  echo "+ upload empty state to $STATE_OBJECT (only if missing)"
+else
+  SEED="$(mktemp)"
+  python3 -I -c 'import json,uuid; print(json.dumps({"version":4,"terraform_version":"1.9.0","serial":0,"lineage":str(uuid.uuid4()),"outputs":{},"resources":[],"check_results":None}))' >"$SEED"
+  gcloud storage cp --no-clobber "$SEED" "$STATE_OBJECT"
+  rm -f "$SEED"
+fi
+
 cat <<OUT
 
 Done. Add these as GitHub repository *variables* (Settings > Secrets and variables > Actions > Variables).
