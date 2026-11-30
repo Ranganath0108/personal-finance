@@ -30,3 +30,8 @@ supabase/.branches/
 
 # Tooling output
 graphify-out/
+
+# Terraform (state is remote; the lock file IS committed)
+.terraform/
+*.tfstate
+*.tfstate.*
