@@ -62,7 +62,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 6.2 Migration: `accounts` (verified on local Supabase: RLS isolation, constraints, grants)
 - [x] 6.3 Migration: `categories` (NULL `user_id` = system) (verified on local Supabase)
 - [x] 6.4 Migration: `transactions` (dedupe unique index, soft delete) (one row per transfer, composite keys to accounts; verified on local Supabase with pgTAP tests)
-- [ ] 6.5 Migration: `budgets`
+- [x] 6.5 Migration: `budgets` (three kinds: total spending limit, category limit, total income target; verified on local Supabase with pgTAP tests)
 - [ ] 6.6 RLS policies for all tables
 - [ ] 6.7 Seed default categories
 - [ ] 6.8 RLS tests: user A cannot touch user B's rows (pgTAP tests are written with each table from 6.1 on, in `supabase/tests/database/`; 6.8 covers the remaining tables, cross-table checks and running them in CI)
@@ -110,7 +110,7 @@ API first (10.5), then the UI calls it.
 - [ ] 10.2 List budgets for a month
 - [ ] 10.3 Copy last month's budgets
 - [ ] 10.4 Spent vs budget with over-budget highlight
-- [ ] 10.5 API: budget endpoints (set, list, copy last month, spent vs budget), contract first
+- [ ] 10.5 API: budget endpoints (set, list, copy last month, spent vs budget), contract first; the API owns the business rules (category is system or own and an expense category, warn when category budgets exceed the total limit; D-29)
 
 ## S11 · Dashboard queries
 The Postgres views/RPCs stay; task 11.6 serves them through FastAPI.

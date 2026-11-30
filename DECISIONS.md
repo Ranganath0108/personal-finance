@@ -152,6 +152,13 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Options rejected:** two linked rows per transfer (more pairing logic); event sourcing (D-28 rationale: projections, extra tables and sync for a small free-tier app; the Phase 3 `raw_messages` log gives the replay benefit where it matters; a `transaction_history` audit table can be added later with a normal migration).
 - **Consequences:** Task 9.11 needs no database function (one row). Category-kind matching and system-duplicate names are API checks, not database constraints.
 
+### D-29 (2026-11-30) Budgets design
+- **Context:** Task 6.5, designed with the owner. CLAUDE.md said "budgets (unique per user, category, month)"; the owner wants three kinds.
+- **Decision:** One `budgets` table with `kind`: `total_expense` (overall spending limit), `category_expense` (limit for one category) and `total_income` (overall inflow target), per month (`month` is the first day of the month). Unique per user, month and kind, and per category for category budgets. Per-category income targets are left out for now. Only `amount` is editable; to change month, kind or category, delete and re-create. Budgets are really deleted (nothing depends on them).
+- **Split of rules (owner's call):** The database keeps only structural rules that protect integrity: amount above 0, month is a first-of-month date, a total kind has no category and a category kind has one, uniqueness, and RLS. Business rules live in the API (10.5): the category is a system one or the caller's own and is an expense category; a warning when category budgets exceed the total spending limit; copying last month; any new kind.
+- **Why:** The API can change business rules with a code release; the few database rules are the ones whose violation would silently corrupt data or break uniqueness.
+- **Consequences:** The CLAUDE.md line about budgets is now incomplete (it omits the total kinds); update it when next editing CLAUDE.md.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 
