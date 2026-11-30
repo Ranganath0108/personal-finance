@@ -60,12 +60,12 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 ## S6 · Schema & RLS
 - [x] 6.1 Migration: `profiles` + auto-create on signup (verified on local Supabase: signup trigger, RLS isolation, API exposure)
 - [x] 6.2 Migration: `accounts` (verified on local Supabase: RLS isolation, constraints, grants)
-- [ ] 6.3 Migration: `categories` (NULL `user_id` = system)
+- [x] 6.3 Migration: `categories` (NULL `user_id` = system) (verified on local Supabase)
 - [ ] 6.4 Migration: `transactions` (dedupe unique index, soft delete)
 - [ ] 6.5 Migration: `budgets`
 - [ ] 6.6 RLS policies for all tables
 - [ ] 6.7 Seed default categories
-- [ ] 6.8 RLS tests: user A cannot touch user B's rows
+- [ ] 6.8 RLS tests: user A cannot touch user B's rows (pgTAP tests are written with each table from 6.1 on, in `supabase/tests/database/`; 6.8 covers the remaining tables, cross-table checks and running them in CI)
 - [ ] 6.9 Workflow: apply Supabase migrations on merge to `main` (needs a Supabase access token and DB password as GitHub secrets) (one run at a time via a `concurrency` group)
 - [ ] 6.10 `docker-compose` Postgres with a small Supabase shim (roles, `auth.users`, `auth.uid()`) that runs all migrations; RLS tests (6.8) can then run in CI against plain Postgres
 
@@ -102,7 +102,7 @@ API first (9.10 to 9.12), then the UI calls it. Transfers are written atomically
 - [ ] 9.9 Custom user categories
 - [ ] 9.10 API: transaction endpoints (create expense/income, list with filters and pagination, edit, soft-delete), contract first
 - [ ] 9.11 API: transfer endpoint that calls a Postgres function so both rows are written atomically
-- [ ] 9.12 API: category endpoints (list system and own, create custom)
+- [ ] 9.12 API: category endpoints (list system and own, create custom); reject a custom name that duplicates an active system default of the same kind (not enforced in the database)
 
 ## S10 · Budgets
 API first (10.5), then the UI calls it.
