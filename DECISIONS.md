@@ -139,6 +139,13 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** The Supabase CLI already tracks applied versions and gives local reset and cloud push; Liquibase would add a JVM and a second tracking table. Relational columns give constraints, fast aggregates and a smaller database on the 500 MB free tier.
 - **Consequences:** No down migrations; fixes go forward. The Supabase CLI takes no database lock (tested locally 2026-11-30: two concurrent `db push` runs both started applying, and the second failed with a duplicate-key error), so serialisation is ours: the workflow `concurrency` group and the ruleset's "up to date" requirement. A Postgres advisory lock stays a parked option if more people get database access. The history table records versions and statements, not authors, so authorship comes from the file header and git.
 
+### D-27 (2026-11-30) All Phase 1 CRUD goes through FastAPI (supersedes the "CRUD straight to Supabase" rule)
+- **Context:** The original rule (CLAUDE.md, D-18 context) was: Next.js talks to Supabase directly under RLS for CRUD, and FastAPI is only for ingestion, parsing, prices and AI. Raised while planning S9: the owner wants all business logic and CRUD in the Python API.
+- **Options:** (a) keep direct Supabase CRUD, (b) transactions only through FastAPI, (c) all Phase 1 CRUD through FastAPI.
+- **Decision:** (c). Accounts, transactions, transfers, categories, budgets and the dashboard queries are served by FastAPI. The web app signs in with Supabase Auth, then calls the API with the user's access token. FastAPI verifies the token and calls Supabase **with the user's own token**, so RLS still applies (defence in depth); the service-role key is not used for user data. Every endpoint is contract-first (D-18). Transfers call a Postgres function so both rows are written atomically.
+- **Why:** One place for validation and business rules, a documented OpenAPI contract for all CRUD, a layered backend the owner is comfortable with, and the same service later hosts ingestion and AI.
+- **Consequences:** More code than direct CRUD (an endpoint, contract and test per operation). Cloud Run cold starts after idle add a second or two to the first request, so the UI needs loading states (13.1). Free-tier use rises with every UI action but stays far below the 2M-request quota. S6 schema and RLS are unchanged and still the last line of defence. Plan updated: new API tasks in S7 to S11 (tasks 7.8, 7.9, 8.5, 9.10 to 9.12, 10.5, 11.6). CLAUDE.md architecture rules need updating (proposed to the owner, needs approval).
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 

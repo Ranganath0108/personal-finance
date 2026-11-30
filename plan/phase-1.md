@@ -70,6 +70,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [ ] 6.10 `docker-compose` Postgres with a small Supabase shim (roles, `auth.users`, `auth.uid()`) that runs all migrations; RLS tests (6.8) can then run in CI against plain Postgres
 
 ## S7 · Auth & app shell
+Per D-27, the web app calls FastAPI for all data; Supabase is used for sign-in only.
 - [ ] 7.1 Supabase client setup (`@supabase/ssr`)
 - [ ] 7.2 Sign-up page
 - [ ] 7.3 Sign-in page
@@ -77,14 +78,19 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [ ] 7.5 Protect routes (redirect when logged out)
 - [ ] 7.6 Responsive layout shell (nav works on phone and desktop)
 - [ ] 7.7 Theme tokens (ready for dark mode later)
+- [ ] 7.8 API: verify the Supabase access token on requests; Supabase client that forwards the user's token (RLS still applies); a protected `GET /me` to prove it (contract first)
+- [ ] 7.9 Web: API client helper that sends the user's token (TanStack Query)
 
 ## S8 · Accounts
+API first (contract-first, D-18), then the UI calls it. Task 8.5 comes before 8.1 to 8.4.
 - [ ] 8.1 List accounts
 - [ ] 8.2 Create account form
 - [ ] 8.3 Edit and archive account
 - [ ] 8.4 Show current balance per account
+- [ ] 8.5 API: accounts endpoints (list, create, edit/archive, balance), contract first
 
 ## S9 · Transactions
+API first (9.10 to 9.12), then the UI calls it. Transfers are written atomically by a Postgres function the API calls.
 - [ ] 9.1 Add expense form
 - [ ] 9.2 List transactions (basic)
 - [ ] 9.3 Add income
@@ -94,19 +100,26 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [ ] 9.7 Filters: date, account, category, kind
 - [ ] 9.8 Pagination
 - [ ] 9.9 Custom user categories
+- [ ] 9.10 API: transaction endpoints (create expense/income, list with filters and pagination, edit, soft-delete), contract first
+- [ ] 9.11 API: transfer endpoint that calls a Postgres function so both rows are written atomically
+- [ ] 9.12 API: category endpoints (list system and own, create custom)
 
 ## S10 · Budgets
+API first (10.5), then the UI calls it.
 - [ ] 10.1 Set a category budget for a month
 - [ ] 10.2 List budgets for a month
 - [ ] 10.3 Copy last month's budgets
 - [ ] 10.4 Spent vs budget with over-budget highlight
+- [ ] 10.5 API: budget endpoints (set, list, copy last month, spent vs budget), contract first
 
 ## S11 · Dashboard queries
+The Postgres views/RPCs stay; task 11.6 serves them through FastAPI.
 - [ ] 11.1 `monthly_summary`
 - [ ] 11.2 `spend_by_category`
 - [ ] 11.3 `budget_vs_actual`
 - [ ] 11.4 Monthly trend
 - [ ] 11.5 Fixture tests (transfers excluded from income/expense)
+- [ ] 11.6 API: dashboard endpoints serving 11.1 to 11.4
 
 ## S12 · Dashboard UI
 - [ ] 12.1 Month selector
