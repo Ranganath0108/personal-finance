@@ -88,7 +88,7 @@ Format: **Context / Options / Decision / Why / Consequences**.
 
 ### D-19 (2026-11-29) Infrastructure as code: manual S3, Terraform for GCP in S5
 - **Options:** all manual; Terraform from the start; manual now and Terraform for GCP only when S5 starts.
-- **Decision:** S3 (accounts, projects, budget alert, Vercel link) is done manually. Terraform (or OpenTofu) is adopted in S5 for the GCP resources only (Workload Identity Federation, Artifact Registry, Cloud Run, service accounts, IAM), with state in a GCS bucket in the same project. No Terraform for Supabase or Vercel.
+- **Decision:** S3 (accounts, projects, budget alert, Vercel link) is done manually. Terraform (or OpenTofu) is adopted in S5 for the GCP resources only (Artifact Registry, Cloud Run, service accounts, IAM), with state in a GCS bucket in the same project. No Terraform for Supabase or Vercel. **Revised by D-22: Terraform runs in GitHub Actions, not on laptops.**
 - **Why:** S3 is a few one-time clicks and the Supabase provider is immature; S5 is fiddly IAM work where code is reviewable and repeatable.
 - **Consequences:** S5 gets Terraform tasks when we plan it. Billing account and card setup stay manual.
 
@@ -104,6 +104,12 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Decision:** Keep D-12 (Vercel Hobby). Use option A now: the project `personal-finance-web` (root directory `web`) deploys automatically. Switch to option B in S4/S5 (tasks 4.5, 5.4) when CI/CD is written, if we want strict ordering (migrations, then API, then web).
 - **Why:** Zero setup, no tokens or secrets, no card; previews come free. The switch later is small (turn off auto-deploy, add token and IDs as GitHub secrets).
 - **Consequences:** Vercel deploys independently of GitHub Actions checks until the switch. Only the `web` app is imported; the API goes to Cloud Run. Hobby plan is non-commercial.
+
+### D-22 (2026-11-30) Terraform runs in CI; repo is public
+- **Context:** Friends will contribute, so infrastructure changes must not depend on anyone's laptop or GCP login. The GitHub repo is **public** (confirmed 2026-11-30), not private as first assumed.
+- **Decision:** (1) Terraform runs only in GitHub Actions: `plan` on PRs touching `infra/**` with a read-only service account; `apply` on merge to `main` with a separate apply service account that Workload Identity Federation allows only from `refs/heads/main` of this repo; state in GCS with locking, applies serialised. (2) The owner runs a one-time `infra/bootstrap.sh` (state bucket, WIF, the two service accounts). (3) Cloud Run and Artifact Registry go in `asia-south1` (Mumbai), tentative until the free-quota rules are checked (task 5.2). (4) Because the repo is public, GitHub branch protection on `main` is available and gets enabled (task 5.13); the Supabase migrations workflow moves to S6 (task 6.9).
+- **Why:** Reviewed, repeatable infra changes for a team; no long-lived keys; a friend's PR branch can never obtain apply rights.
+- **Consequences:** Public repo means nothing secret may ever be committed (project IDs, URLs and the commit author email are already public and non-secret). Fork PRs get no secrets by default; require approval for outside contributors' workflows. GitHub Actions is free for public repos, which also settles the open Actions-minutes question. The apply account is powerful, so its roles stay narrow.
 
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.

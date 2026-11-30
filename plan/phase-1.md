@@ -40,13 +40,22 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 4.5 Vercel preview deploy per PR (Vercel Git integration builds a preview on every PR, confirmed on the S4 PR)
 
 ## S5 · CD (merge to main)
-- [ ] 5.1 GCP Workload Identity Federation for GitHub
-- [ ] 5.2 Workflow: deploy api to Cloud Run (max 2 instances)
-- [ ] 5.3 Step: prune old images
-- [ ] 5.4 Workflow: `vercel deploy --prebuilt --prod`
-- [ ] 5.5 Workflow: apply Supabase migrations
-- [ ] 5.6 Manage the Cloud Run spend cap as code if Terraform supports spend caps, otherwise document the manual console step (D-20)
-- [ ] 5.7 Verify the spend cap works with a tiny test cap (Cloud Run pauses), then lift it and restore the real limit
+Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). Cloud Run region: `asia-south1` (Mumbai), tentative until 5.2 confirms the free quota applies there.
+- [ ] 5.1 `infra/bootstrap.sh` (run once by the owner): GCS state bucket, Workload Identity Federation pool and GitHub provider, read-only plan service account and apply service account (apply usable only from `refs/heads/main` of this repo)
+- [ ] 5.2 Verify Cloud Run and Artifact Registry free-tier rules for `asia-south1`; record in DECISIONS.md
+- [ ] 5.3 `infra/` Terraform skeleton with GCS backend; `terraform fmt` and `validate` in CI
+- [ ] 5.4 Workflow: `terraform plan` on PRs touching `infra/**` (plan service account, read-only)
+- [ ] 5.5 Workflow: `terraform apply` on merge to `main` (apply service account, serialised, state locking)
+- [ ] 5.6 Terraform: Artifact Registry repo with an image cleanup policy
+- [ ] 5.7 Terraform: Cloud Run runtime service account (minimal roles)
+- [ ] 5.8 Terraform: Cloud Run service (scale to zero, max 2 instances, small CPU/memory, public)
+- [ ] 5.9 Workflow: on merge, build, push and deploy the API to Cloud Run, then smoke-test the live `/health`
+- [ ] 5.10 Verify the Vercel production deploy on merge (D-21)
+- [ ] 5.11 Cloud Run spend cap as code if Terraform supports it, otherwise document the manual step (D-20)
+- [ ] 5.12 Verify the spend cap with a tiny test cap, then restore the real limit (₹300)
+- [ ] 5.13 Turn on GitHub branch protection for `main` (require PR and passing `web-ci`/`api-ci`, no force push) and restrict fork-PR workflows, enable secret scanning and push protection
+
+(The Supabase migrations workflow moves to S6, after the first migration exists.)
 
 ## S6 · Schema & RLS
 - [ ] 6.1 Migration: `profiles` + auto-create on signup
@@ -57,6 +66,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [ ] 6.6 RLS policies for all tables
 - [ ] 6.7 Seed default categories
 - [ ] 6.8 RLS tests: user A cannot touch user B's rows
+- [ ] 6.9 Workflow: apply Supabase migrations on merge to `main` (needs a Supabase access token and DB password as GitHub secrets)
 
 ## S7 · Auth & app shell
 - [ ] 7.1 Supabase client setup (`@supabase/ssr`)
