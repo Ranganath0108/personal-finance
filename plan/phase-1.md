@@ -45,7 +45,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 5.2 Verify Cloud Run and Artifact Registry free-tier rules for `asia-south1`; record in DECISIONS.md (Mumbai confirmed Tier 1 from Google; Artifact Registry quota only from third-party sources, mitigated by cleanup policy; see DECISIONS.md)
 - [x] 5.3 `infra/` Terraform skeleton with GCS backend; `terraform fmt` and `validate` in CI (local fmt and validate pass; CI runs on the first S5 PR)
 - [x] 5.4 Workflow: `terraform plan` on PRs touching `infra/**` (plan service account, read-only) (first real run happens on the S5 PR)
-- [ ] 5.5 Workflow: `terraform apply` on merge to `main` (apply service account, serialised, state locking)
+- [x] 5.5 Workflow: `terraform apply` on merge to `main` (apply service account, serialised, state locking) (first real run after the S5 PR merges)
 - [ ] 5.6 Terraform: Artifact Registry repo with an image cleanup policy
 - [ ] 5.7 Terraform: Cloud Run runtime service account (minimal roles)
 - [ ] 5.8 Terraform: Cloud Run service (scale to zero, max 2 instances, small CPU/memory, public)
