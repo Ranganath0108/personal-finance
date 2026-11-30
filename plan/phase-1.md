@@ -36,7 +36,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 - [x] 4.2 Workflow: api lint + test
 - [x] 4.3 `api/Dockerfile`
 - [x] 4.4 CI step: Docker build
-- [ ] 4.6 CI step: fail if `api/openapi.json` is out of date with the code (contract drift check)
+- [x] 4.6 CI step: fail if `api/openapi.json` is out of date with the code (contract drift check) (runs as part of pytest in api-ci, confirmed green on the S4 PR)
 - [x] 4.5 Vercel preview deploy per PR (Vercel Git integration builds a preview on every PR, confirmed on the S4 PR)
 
 ## S5 · CD (merge to main)
