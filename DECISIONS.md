@@ -118,6 +118,13 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** Managing it would mean giving `tf-apply` billing-account permissions, which is far more power than its Cloud Run and Artifact Registry roles and cuts against D-22. An enforced cap also cannot be edited or deleted until lifted, and an alerts-only budget cannot be converted into a cap, so importing the existing one into Terraform is awkward.
 - **Consequences:** The cap is not reviewed in PRs; the owner changes it in the console. Revisit when the provider documents `spend_cap`; then import with a billing-scoped identity only if the owner accepts that grant. Enforcement is not instant and overages are still billed. Cap pauses new Cloud Run usage; nothing is deleted.
 
+### D-24 (2026-11-30) Skip the live spend-cap test (task 5.12)
+- **Context:** Task 5.12 planned to trip a tiny test cap to prove enforcement, then restore ₹300.
+- **Options:** (a) run the live test, (b) skip it and rely on Google's documented behaviour.
+- **Decision:** (b). Task 5.12 is dropped.
+- **Why:** Billing data lags by hours and the API scales to zero and costs almost nothing, so a tiny cap may not trip soon. An enforced cap cannot be edited or deleted until lifted, so a test could pause the live API until next month. The behaviour is documented by Google (D-23).
+- **Consequences:** The cap and its 50/80/100% alerts are trusted, not proven. The ₹100 budget alert and the free-tier usage stay the first line of defence; check the billing report now and then. Revisit if cost ever becomes non-trivial.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 
