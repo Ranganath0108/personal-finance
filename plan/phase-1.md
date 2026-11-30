@@ -42,7 +42,7 @@ Branch: `story/s2-app-scaffolding` (first story that gets a PR).
 ## S5 · CD (merge to main)
 Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). Cloud Run region: `asia-south1` (Mumbai), tentative until 5.2 confirms the free quota applies there.
 - [x] 5.1 `infra/bootstrap.sh` (run once by the owner): GCS state bucket, Workload Identity Federation pool and GitHub provider, read-only plan service account and apply service account (apply usable only from `refs/heads/main` of this repo) (run and verified; five GitHub variables set)
-- [ ] 5.2 Verify Cloud Run and Artifact Registry free-tier rules for `asia-south1`; record in DECISIONS.md
+- [x] 5.2 Verify Cloud Run and Artifact Registry free-tier rules for `asia-south1`; record in DECISIONS.md (Mumbai confirmed Tier 1 from Google; Artifact Registry quota only from third-party sources, mitigated by cleanup policy; see DECISIONS.md)
 - [ ] 5.3 `infra/` Terraform skeleton with GCS backend; `terraform fmt` and `validate` in CI
 - [ ] 5.4 Workflow: `terraform plan` on PRs touching `infra/**` (plan service account, read-only)
 - [ ] 5.5 Workflow: `terraform apply` on merge to `main` (apply service account, serialised, state locking)
