@@ -29,9 +29,9 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.TF_PLAN_SA }}
       - uses: hashicorp/setup-terraform@v3
-      - run: terraform init -input=false
-      # tf-plan is read-only, so it cannot write the state lock object: -lock=false.
-      # Safe here because plan never writes state; apply (5.5) takes the lock.
+      # tf-plan is read-only, so it cannot write the state lock object: -lock=false on
+      # init and plan. Safe here because plan never writes state; deploy.yml takes the lock.
+      - run: terraform init -input=false -lock=false
       - name: Plan
         run: terraform plan -input=false -no-color -lock=false | tee plan.txt
       - name: Show plan in run summary
