@@ -5,6 +5,9 @@ Web app to track cashflow and budgets, then investments, then auto-ingest bank/U
 ## Hard constraint: zero recurring cost
 Only permanent free tiers. No paid services. The one card-gated service allowed is GCP Cloud Run (permanent free tier) with a budget alert and max 2 instances. Free-tier limits change: verify before depending on one.
 
+## Public repo
+The GitHub repo is public. Never commit secrets, keys or tokens (project IDs and URLs are fine). Secret scanning and push protection are on (D-25).
+
 ## Stack (decided)
 | Layer | Choice |
 |---|---|
@@ -12,14 +15,16 @@ Only permanent free tiers. No paid services. The one card-gated service allowed 
 | Frontend hosting | Vercel Hobby (non-commercial; if monetised, move to Cloudflare/OpenNext or Cloud Run) |
 | Auth + DB | Supabase (Postgres, Auth, RLS), `@supabase/ssr` |
 | Backend | FastAPI (Python) on GCP Cloud Run, scale-to-zero, max 2 instances |
+| Python tooling | uv (lockfile `api/uv.lock`), Ruff, pytest |
 | Jobs | GitHub Actions cron (Phase 2+) |
-| CI/CD | GitHub Actions; GCP via Workload Identity Federation (no stored keys) |
+| CI/CD | GitHub Actions; infrastructure is Terraform, run only in CI (D-22); GCP via Workload Identity Federation (no stored keys) |
 | AI (Phase 4) | Free-tier LLM API, anonymised input, suggest-and-approve |
 
 ## Repo layout (monorepo)
 - `web/` Next.js app
 - `api/` FastAPI app
 - `supabase/migrations/` SQL migrations (source of truth for schema)
+- `infra/` Terraform for GCP (Artifact Registry, Cloud Run, service accounts) plus the one-time `bootstrap.sh`
 - `.github/workflows/` CI/CD
 
 ## Architecture rules
@@ -55,10 +60,11 @@ Only permanent free tiers. No paid services. The one card-gated service allowed 
 Dark mode (use theme tokens), offline/PWA sync, quick-add expense (lightweight endpoint). Do not build in Phase 1.
 
 ## Pipeline (from day one)
-- PR: lint, tests, build Docker image, Vercel preview.
-- Merge to main: deploy FastAPI to Cloud Run, `vercel deploy --prebuilt --prod`, run Supabase migrations.
-- Delete old container images (Artifact Registry free tier is 0.5 GB).
-- Set a GCP budget alert (about 100 INR).
+- PR: checks `web`, `api`, `api-docker` and `infra`, Vercel preview, and `terraform plan` for `infra/**` changes.
+- Merge to main: Terraform apply, then build, push and deploy the API to Cloud Run with a live `/health` smoke test. The Vercel Git integration deploys production (D-21). Supabase migrations arrive in task 6.9.
+- Terraform runs only in GitHub Actions, never on laptops.
+- Artifact Registry keeps the 3 newest images (cleanup policy; free tier is 0.5 GB).
+- GCP: budget alert (about 100 INR) and a Cloud Run spend cap, a manual console setting (D-23).
 
 ## Phase 1 plan
 1. Foundations: repo, Supabase project, GCP project + budget alert, verify free-tier limits.
@@ -77,13 +83,14 @@ Done when a new tester can sign up, add accounts, log transactions, set budgets 
 - Open questions and parked ideas go in the "Open questions / parked" section of DECISIONS.md.
 
 ## Git conventions
-- **One commit per task.** Message starts with the task number and title (e.g. `1.3 Add stub README`). Tick the task in `plan/phase-1.md` in the same commit.
+- **One commit per task.** Tick the task in `plan/phase-1.md` in the same commit.
+- **Commit messages: Conventional Commits.** Subject `type(scope): imperative summary`, 50 chars or fewer, no trailing full stop. Types: `feat`, `fix`, `docs`, `ci`, `build`, `refactor`, `test`, `chore`. Non-trivial changes get a body explaining why, wrapped at 72 chars. End with a `Refs: <task number>` footer (e.g. `Refs: 5.13`). Commits made before this rule (task-number-first subjects) stay as they are.
 - **No Claude attribution.** Never add `Co-Authored-By: Claude` (or any Claude/Anthropic co-author or "Generated with" line) to commit messages or PR descriptions. Commits are authored by the repo-local git identity only.
 - Commit identity is repo-local (`git config --local`); never touch the global git config.
 - **Branch per story, PR per story.** Work on `story/s<N>-<name>` cut from `main`, one commit per task. When a story's last task is done, tell the user and ask before opening the PR (title = story name, description lists the tasks, no Claude attribution). The user reviews and merges; then update local `main` and cut the next story branch.
 - **Exception, bootstrap:** tasks 1.1-1.5 (no remote yet) go directly on `main`. From 2.1 onward, use story branches.
 - **Ask before every commit.** Make the change, show what changed, and wait for the user's go-ahead before running `git commit`. This is a standing rule for all sessions; approval for one commit does not carry over to the next.
-- **Never push directly to `main`.** Always push a feature/story/temporary branch and get changes into `main` only through a PR that the user merges. Never force-push `main`. The only possible exception is the one-time initial push that creates `main` in the empty GitHub repo, and only with the user's explicit approval.
+- **Never push directly to `main`.** Always push a feature/story/temporary branch and get changes into `main` only through a PR that the user merges. Never force-push `main`. The only possible exception is the one-time initial push that creates `main` in the empty GitHub repo, and only with the user's explicit approval. Enforced by the `protect-main` ruleset: a PR is required and the checks `web`, `api`, `api-docker` and `infra` must pass. If a required job is renamed, update the ruleset.
 - Don't push, create remotes or open PRs without asking first.
 
 ## Working style
