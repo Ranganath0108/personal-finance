@@ -29,7 +29,7 @@ The script is safe to re-run: existing resources are skipped.
 
 | Identity | Can be used from | Can do |
 |---|---|---|
-| `tf-plan` | any workflow run of this repo, pull requests included | read project, read Terraform state |
+| `tf-plan` | any workflow run of this repo, pull requests included | read project, read Terraform state, take the state lock (lock files only) |
 | `tf-apply` | only a run on `refs/heads/main` of this repo | manage Cloud Run, Artifact Registry and service accounts; write Terraform state |
 
 Fork pull requests carry a different repository claim and match neither account.

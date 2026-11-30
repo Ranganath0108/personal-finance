@@ -118,6 +118,11 @@ for role in roles/viewer roles/iam.securityReviewer; do
 done
 retry gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
   --member "serviceAccount:${PLAN_EMAIL}" --role roles/storage.objectViewer --format=none
+# The GCS backend writes a lock object even for plan. Allow that, for *.tflock objects only,
+# so tf-plan still cannot change the state file itself.
+retry gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
+  --member "serviceAccount:${PLAN_EMAIL}" --role roles/storage.objectUser \
+  --condition='title=tflock-only,expression=resource.name.endsWith(".tflock")' --format=none
 
 echo "== Roles: tf-apply =="
 # ponytail: serviceAccountAdmin can still widen access to service accounts; tighten with
