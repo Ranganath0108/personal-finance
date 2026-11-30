@@ -111,6 +111,13 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** Reviewed, repeatable infra changes for a team; no long-lived keys; a friend's PR branch can never obtain apply rights.
 - **Consequences:** Public repo means nothing secret may ever be committed (project IDs, URLs and the commit author email are already public and non-secret). Fork PRs get no secrets by default; require approval for outside contributors' workflows. GitHub Actions is free for public repos, which also settles the open Actions-minutes question. The apply account is powerful, so its roles stay narrow.
 
+### D-23 (2026-11-30) Cloud Run spend cap stays a manual console step
+- **Context:** Task 5.11 asked whether the D-20 spend cap can be managed as Terraform. Google's [spend-cap docs](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) show caps are created through the Cloud Billing Budget API (`spendCap` field) at billing-account level (`billing.budgets.configureSpendCap`, e.g. Billing Account Administrator) or project level. They are limited to one project and one eligible service (Cloud Run is eligible). Terraform support for `spend_cap` in `google_billing_budget` is **not confirmed**: only open provider pull requests were found, and the registry page would not load for us.
+- **Options:** (a) Terraform when the provider supports it, (b) call the Budget API from CI, (c) keep the console budget and document it.
+- **Decision:** (c) for now. The cap `cloud-run-spend-cap` (created in task 3.8: Cloud Run only, project `ranganath-project`, ₹300/month, alerts 50/80/100%) stays a manual console setting, documented in `infra/README.md`.
+- **Why:** Managing it would mean giving `tf-apply` billing-account permissions, which is far more power than its Cloud Run and Artifact Registry roles and cuts against D-22. An enforced cap also cannot be edited or deleted until lifted, and an alerts-only budget cannot be converted into a cap, so importing the existing one into Terraform is awkward.
+- **Consequences:** The cap is not reviewed in PRs; the owner changes it in the console. Revisit when the provider documents `spend_cap`; then import with a billing-scoped identity only if the owner accepts that grant. Enforcement is not instant and overages are still billed. Cap pauses new Cloud Run usage; nothing is deleted.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 

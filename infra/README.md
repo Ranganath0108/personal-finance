@@ -34,6 +34,10 @@ The script is safe to re-run: existing resources are skipped.
 
 Fork pull requests carry a different repository claim and match neither account.
 
+## Cloud Run spend cap (manual, D-20 / D-23)
+
+Not managed by Terraform. In the Cloud Console, Billing > Budgets & alerts, the budget `cloud-run-spend-cap` is scoped to project `ranganath-project` and the Cloud Run service only, ₹300 per month, spend cap enabled, alerts at 50/80/100%. When it triggers, new Cloud Run usage pauses until the next month or until the cap is lifted; nothing is deleted. Enforcement lags, so small overages are still billed. Change it only in the console.
+
 ## Teardown
 
 Delete the two service accounts, the `github` workload identity pool, and the state bucket from the console or with `gcloud`, in that order. Terraform-managed resources must be destroyed first.
