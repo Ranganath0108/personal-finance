@@ -1,0 +1,18 @@
+# Local and CI Postgres for the database tests (task 6.8). Not the app's database.
+# Run everything with: docker/db/test.sh
+services:
+  db:
+    build: docker/db
+    environment:
+      # Throwaway local password for an ephemeral database; not a secret.
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "54329:5432"
+    volumes:
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+      - ./supabase:/supabase:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
