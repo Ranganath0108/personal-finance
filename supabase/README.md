@@ -4,8 +4,8 @@ Schema lives only in `supabase/migrations/` as plain SQL (D-26). Nothing is chan
 
 ## How migrations run
 - Create one with `supabase migration new <verb_object>` (for example `add_accounts`). One purpose per file, one file per task.
-- They are applied **only by CI** on merge to `main` (task 6.9), one run at a time (a GitHub Actions `concurrency` group). Never run `supabase db push` by hand against the cloud project.
-- Locally, test with `supabase start` / `supabase db reset`. Later, a `docker-compose` Postgres with a small Supabase shim runs the same files (task 6.10).
+- They are applied **only by CI** on merge to `main` (task 6.10), one run at a time (a GitHub Actions `concurrency` group). Never run `supabase db push` by hand against the cloud project.
+- Locally, test with `supabase start` / `supabase db reset`. Later, a `docker-compose` Postgres with a small Supabase shim runs the same files (task 6.8).
 
 ## Writing rules
 - **Forward-only.** Never edit a merged migration. Fix mistakes with a new one. No down migrations.
@@ -28,7 +28,7 @@ A plain Postgres (docker-compose, CI) must be able to run every migration, so mi
 - table `auth.users` (`id`, `email`, `raw_user_meta_data`)
 - function `auth.uid()`
 
-Need anything else? Extend the shim (task 6.10) in the same PR and add it to this list.
+Need anything else? Extend the shim (task 6.8) in the same PR and add it to this list.
 
 ## Permissions at a glance
 "Own" means rows where `user_id` is the caller (RLS). `anon` has no access to any table. Guards in `supabase/tests/database/security_guards.test.sql` keep this true for new tables.

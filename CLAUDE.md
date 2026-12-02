@@ -61,7 +61,7 @@ Dark mode (use theme tokens), offline/PWA sync, quick-add expense (lightweight e
 
 ## Pipeline (from day one)
 - PR: checks `web`, `api`, `api-docker` and `infra`, Vercel preview, and `terraform plan` for `infra/**` changes.
-- Merge to main: Terraform apply, then build, push and deploy the API to Cloud Run with a live `/health` smoke test. The Vercel Git integration deploys production (D-21). Supabase migrations arrive in task 6.9.
+- Merge to main: Terraform apply, then build, push and deploy the API to Cloud Run with a live `/health` smoke test. The Vercel Git integration deploys production (D-21). Supabase migrations arrive in task 6.10.
 - Terraform runs only in GitHub Actions, never on laptops.
 - Artifact Registry keeps the 3 newest images (cleanup policy; free tier is 0.5 GB).
 - GCP: budget alert (about 100 INR) and a Cloud Run spend cap, a manual console setting (D-23).
