@@ -4,6 +4,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(15);
 
+-- The seed migration adds the real system categories; start from an empty list so
+-- these tests control exactly which system rows exist.
+delete from public.categories where user_id is null;
+
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'alice@example.com'),
   ('22222222-2222-2222-2222-222222222222', 'bob@example.com');

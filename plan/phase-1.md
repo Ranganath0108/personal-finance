@@ -64,7 +64,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 6.4 Migration: `transactions` (dedupe unique index, soft delete) (one row per transfer, composite keys to accounts; verified on local Supabase with pgTAP tests)
 - [x] 6.5 Migration: `budgets` (three kinds: total spending limit, category limit, total income target; verified on local Supabase with pgTAP tests)
 - [ ] 6.6 RLS policies for all tables
-- [ ] 6.7 Seed default categories
+- [x] 6.7 Seed default categories (19 expense and 8 income system categories; verified with pgTAP)
 - [ ] 6.8 RLS tests: user A cannot touch user B's rows (pgTAP tests are written with each table from 6.1 on, in `supabase/tests/database/`; 6.8 covers the remaining tables, cross-table checks and running them in CI)
 - [ ] 6.9 Workflow: apply Supabase migrations on merge to `main` (needs a Supabase access token and DB password as GitHub secrets) (one run at a time via a `concurrency` group)
 - [ ] 6.10 `docker-compose` Postgres with a small Supabase shim (roles, `auth.users`, `auth.uid()`) that runs all migrations; RLS tests (6.8) can then run in CI against plain Postgres
