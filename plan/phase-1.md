@@ -65,7 +65,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 6.5 Migration: `budgets` (three kinds: total spending limit, category limit, total income target; verified on local Supabase with pgTAP tests)
 - [x] 6.6 RLS policies for all tables (reviewed on the live database: 15 policies, RLS on everywhere; found and removed extra TRUNCATE/REFERENCES/TRIGGER/MAINTAIN privileges, added guard tests; see D-30)
 - [x] 6.7 Seed default categories (19 expense and 8 income system categories; verified with pgTAP)
-- [ ] 6.8 `docker-compose` Postgres 17 with a small Supabase shim (roles, `auth.users`, `auth.uid()`) that runs all migrations, so the database tests can run against plain Postgres
+- [x] 6.8 `docker-compose` Postgres 17 with a small Supabase shim (roles, `auth.users`, `auth.uid()`) that runs all migrations, so the database tests can run against plain Postgres (`docker/db/test.sh`; all 112 assertions pass)
 - [ ] 6.9 RLS and database tests in CI: run `supabase/tests/database/` on every PR (pgTAP tests exist for every table, plus security guards from 6.6; uses the 6.8 database)
 - [ ] 6.10 Workflow: apply Supabase migrations on merge to `main` (needs a Supabase access token and DB password as GitHub secrets) (one run at a time via a `concurrency` group)
 
