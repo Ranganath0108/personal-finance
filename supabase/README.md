@@ -7,6 +7,12 @@ Schema lives only in `supabase/migrations/` as plain SQL (D-26). Nothing is chan
 - They are applied **only by CI** on merge to `main` (task 6.10), one run at a time (a GitHub Actions `concurrency` group). Never run `supabase db push` by hand against the cloud project.
 - Locally, test with `supabase start` / `supabase db reset`. Or run `docker/db/test.sh`: it starts a throwaway plain Postgres 17 with a small Supabase shim, applies every migration in order and runs the pgTAP tests. It needs only Docker.
 
+## CI setup for the cloud project (one time, by the owner)
+The `db-migrate` workflow needs these in GitHub (Settings > Secrets and variables > Actions). Never paste their values into chats, issues or commits.
+- Secret `SUPABASE_ACCESS_TOKEN`: a personal access token from the Supabase dashboard (Account > Access Tokens).
+- Secret `SUPABASE_DB_PASSWORD`: the project's database password.
+- Variable `SUPABASE_PROJECT_REF`: the project reference id (it is part of the project URL, so it stays out of the repo).
+
 ## Writing rules
 - **Forward-only.** Never edit a merged migration. Fix mistakes with a new one. No down migrations.
 - **Header on every file**, so authorship is explicit (git history and the PR hold the rest):
