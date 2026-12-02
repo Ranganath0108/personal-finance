@@ -164,6 +164,12 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Decision:** Migration `revoke_extra_api_privileges` revokes those privileges on existing tables, removes all table privileges from `anon`, and changes the default privileges so new tables and sequences created by `postgres` in `public` start with no API grants. Every table must grant explicitly (already a rule). Guard tests in `supabase/tests/database/security_guards.test.sql` fail CI if a table lacks RLS, if API roles hold broad privileges, if a new table gets automatic grants, or if `anon`/`authenticated` can execute public functions.
 - **Consequences:** Needs PostgreSQL 17 (`MAINTAIN`); the docker-compose database (6.8) must be Postgres 17. The cloud project's defaults were not inspected; the migration is idempotent and applies there with 6.10. Any future public function meant to be callable by API roles must change the guard deliberately.
 
+### D-31 (2026-12-02) Whole app runnable with Docker Compose (new story S14)
+- **Context:** The owner wants the whole app runnable with one command, both for developers who contribute and for end users who want to self-host their own copy.
+- **Decision:** Add story S14 near the end of Phase 1: a `web` Dockerfile and a compose stack of database, Supabase Auth (GoTrue), API and web, with an `.env.example`, a key-generation script, a self-hosting guide and a CI check. The database-only compose file from 6.8 stays the test setup and the full stack builds on it.
+- **Why later:** There is nothing worth packaging until the web app and API have real features.
+- **Consequences:** Self-hosters generate their own keys; nothing secret is committed. Hosted use (Vercel, Cloud Run, Supabase cloud) is unchanged. Self-hosting is best effort and not covered by the zero-cost hosting constraint, since users run it on their own machines.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 

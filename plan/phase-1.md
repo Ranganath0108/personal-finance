@@ -135,3 +135,11 @@ The Postgres views/RPCs stay; task 11.6 serves them through FastAPI.
 - [ ] 13.3 Supabase keep-alive ping
 - [ ] 13.4 Document the invite process
 - [ ] 13.5 End-to-end smoke test against production
+
+## S14 · Run everything with Docker Compose
+For developers (friends contributing) and end users who self-host (D-31). Builds on the test database from 6.8. Do after the app has real features.
+- [ ] 14.1 `web/Dockerfile` (small multi-stage Next.js image) and `.dockerignore`
+- [ ] 14.2 Extend `docker-compose.yml` with Supabase Auth, the API and the web app behind a profile, leaving the test database as it is
+- [ ] 14.3 `.env.example` for the stack plus a script that generates the JWT secret and keys (no secrets committed)
+- [ ] 14.4 Self-hosting guide in the README: start, first sign-up, backup, update
+- [ ] 14.5 CI check that the stack starts and the API `/health` and the web app respond
