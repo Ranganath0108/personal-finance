@@ -29,3 +29,14 @@ A plain Postgres (docker-compose, CI) must be able to run every migration, so mi
 - function `auth.uid()`
 
 Need anything else? Extend the shim (task 6.10) in the same PR and add it to this list.
+
+## Permissions at a glance
+"Own" means rows where `user_id` is the caller (RLS). `anon` has no access to any table. Guards in `supabase/tests/database/security_guards.test.sql` keep this true for new tables.
+
+| Table | Read | Create | Edit | Delete |
+|---|---|---|---|---|
+| `profiles` | own | signup trigger only | own `display_name` | never (cascades from the user) |
+| `accounts` | own | own | `name`, `type`, `opening_balance`, `archived_at` | never (archive) |
+| `categories` | system + own | own | `name`, `archived_at` | never (archive) |
+| `transactions` | own | own | everything except `kind` | never (soft delete via `deleted_at`) |
+| `budgets` | own | own | `amount` only | own |

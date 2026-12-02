@@ -159,6 +159,11 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why:** The API can change business rules with a code release; the few database rules are the ones whose violation would silently corrupt data or break uniqueness.
 - **Consequences:** The CLAUDE.md line about budgets is now incomplete (it omits the total kinds); update it when next editing CLAUDE.md.
 
+### D-30 (2026-12-02) API roles get no automatic privileges on tables (task 6.6)
+- **Context:** The 6.6 review of the live local database found that, with auto-grant off, new tables in `public` still gave `anon`, `authenticated` and `service_role` TRUNCATE, REFERENCES, TRIGGER and MAINTAIN through the database's default privileges. TRUNCATE ignores RLS. The Data API cannot issue it, so nothing was exploitable, but it broke least privilege.
+- **Decision:** Migration `revoke_extra_api_privileges` revokes those privileges on existing tables, removes all table privileges from `anon`, and changes the default privileges so new tables and sequences created by `postgres` in `public` start with no API grants. Every table must grant explicitly (already a rule). Guard tests in `supabase/tests/database/security_guards.test.sql` fail CI if a table lacks RLS, if API roles hold broad privileges, if a new table gets automatic grants, or if `anon`/`authenticated` can execute public functions.
+- **Consequences:** Needs PostgreSQL 17 (`MAINTAIN`); the docker-compose database (6.10) must be Postgres 17. The cloud project's defaults were not inspected; the migration is idempotent and applies there with 6.9. Any future public function meant to be callable by API roles must change the guard deliberately.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 
