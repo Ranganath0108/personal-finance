@@ -4,8 +4,7 @@ import { useActionState } from "react";
 import { signUp, type SignUpState } from "./actions";
 
 const initial: SignUpState = {};
-const input =
-  "w-full rounded border border-zinc-300 px-3 py-2 dark:border-zinc-700";
+const input = "w-full rounded border border-border px-3 py-2";
 
 export function SignUpForm() {
   const [state, formAction, pending] = useActionState(signUp, initial);
@@ -50,7 +49,7 @@ export function SignUpForm() {
         />
       </label>
       {state.error && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-danger">
           {state.error}
         </p>
       )}
