@@ -24,6 +24,10 @@ env:
 jobs:
   infra:
     runs-on: ubuntu-latest
+    env:
+      TF_VAR_supabase_url: https://${{ vars.SUPABASE_PROJECT_REF }}.supabase.co
+      TF_VAR_supabase_anon_key: ${{ vars.SUPABASE_ANON_KEY }}
+      TF_VAR_allowed_origins: ${{ vars.ALLOWED_ORIGINS }}
     defaults:
       run:
         working-directory: infra
