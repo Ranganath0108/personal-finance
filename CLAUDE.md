@@ -67,6 +67,8 @@ Dark mode (use theme tokens), offline/PWA sync, quick-add expense (lightweight e
 - GCP: budget alert (about 100 INR) and a Cloud Run spend cap, a manual console setting (D-23).
 
 ## Phase 1 plan
+The stories S1-S14 live as GitHub issues, with tasks as checklists; `plan/phase-1.md` stays only as history.
+
 1. Foundations: repo, Supabase project, GCP project + budget alert, verify free-tier limits.
 2. Pipeline first (above).
 3. Schema + RLS migrations, seed default categories, RLS tests.
@@ -83,11 +85,11 @@ Done when a new tester can sign up, add accounts, log transactions, set budgets 
 - Open questions and parked ideas go in the "Open questions / parked" section of DECISIONS.md.
 
 ## Git conventions
-- **One commit per task.** Tick the task in `plan/phase-1.md` in the same commit.
-- **Commit messages: Conventional Commits.** Subject `type(scope): imperative summary (<task number>)`, 72 chars or fewer, no trailing full stop (e.g. `feat(db): add transactions table (6.4)`; `(6.1, 6.2)` for several tasks; omit it when no task applies). Types: `feat`, `fix`, `docs`, `ci`, `build`, `refactor`, `test`, `chore`. Non-trivial changes get a body explaining why, wrapped at 72 chars. End with a `Refs: <task number>` footer (e.g. `Refs: 5.13`). Commits made before this rule (task-number-first subjects) stay as they are.
+- **One commit per task.** Each story is a GitHub issue with its tasks as a checklist; tick the task there when its commit is made. `plan/phase-1.md` is no longer the tracker.
+- **Commit messages: Conventional Commits.** Subject `type(scope): imperative summary (#<story issue>)`, 72 chars or fewer, no trailing full stop (e.g. `feat(db): add transactions table (#12)`). Types: `feat`, `fix`, `docs`, `ci`, `build`, `refactor`, `test`, `chore`. Non-trivial changes get a body explaining why, wrapped at 72 chars. End with a `Refs #<story issue>` footer. Commits made before this rule (task-number subjects) stay as they are.
 - **No Claude attribution.** Never add `Co-Authored-By: Claude` (or any Claude/Anthropic co-author or "Generated with" line) to commit messages or PR descriptions. Commits are authored by the repo-local git identity only.
 - Commit identity is repo-local (`git config --local`); never touch the global git config.
-- **Branch per story, PR per story.** Work on `story/s<N>-<name>` cut from `main`, one commit per task. When a story's last task is done, tell the user and ask before opening the PR (title = story name, description lists the tasks, no Claude attribution). The user reviews and merges; then update local `main` and cut the next story branch.
+- **Branch per story, PR per story.** Work on `story/s<N>-<name>` cut from `main`, one commit per task. When a story's last task is done, tell the user and ask before opening the PR (title = story name, description lists the tasks and ends with `Closes #<story issue>`, no Claude attribution). The user reviews and merges; then update local `main` and cut the next story branch.
 - **Exception, bootstrap:** tasks 1.1-1.5 (no remote yet) go directly on `main`. From 2.1 onward, use story branches.
 - **Ask before every commit.** Make the change, show what changed, and wait for the user's go-ahead before running `git commit`. This is a standing rule for all sessions; approval for one commit does not carry over to the next.
 - **Never push directly to `main`.** Always push a feature/story/temporary branch and get changes into `main` only through a PR that the user merges. Never force-push `main`. The only possible exception is the one-time initial push that creates `main` in the empty GitHub repo, and only with the user's explicit approval. Enforced by the `protect-main` ruleset: a PR is required and the checks `web`, `api`, `api-docker` and `infra` must pass. If a required job is renamed, update the ruleset.
