@@ -1,10 +1,18 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.auth import CurrentUserDep
+from app.config import allowed_origins
 from app.db import UserDb
 
 app = FastAPI(title="Personal Finance API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins(),
+    allow_methods=["*"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 
 class Me(BaseModel):
