@@ -67,7 +67,7 @@ Branch: `story/s5-cd`. Terraform runs in GitHub Actions, not on laptops (D-22). 
 - [x] 6.7 Seed default categories (19 expense and 8 income system categories; verified with pgTAP)
 - [x] 6.8 `docker-compose` Postgres 17 with a small Supabase shim (roles, `auth.users`, `auth.uid()`) that runs all migrations, so the database tests can run against plain Postgres (`docker/db/test.sh`; all 112 assertions pass)
 - [x] 6.9 RLS and database tests in CI: run `supabase/tests/database/` on every PR (pgTAP tests exist for every table, plus security guards from 6.6; uses the 6.8 database) (workflow `db-ci`, job `db`; make it a required check in the ruleset)
-- [ ] 6.10 Workflow: apply Supabase migrations on merge to `main` (needs a Supabase access token and DB password as GitHub secrets) (one run at a time via a `concurrency` group)
+- [x] 6.10 Workflow: apply Supabase migrations on merge to `main` (needs a Supabase access token and DB password as GitHub secrets) (one run at a time via a `concurrency` group)
 
 ## S7 · Auth & app shell
 Per D-27, the web app calls FastAPI for all data; Supabase is used for sign-in only.
