@@ -33,6 +33,6 @@ jobs:
       - name: Link to the cloud project
         run: supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
       - name: Show pending migrations
-        run: supabase db push --dry-run
+        run: supabase db push --remote --dry-run
       - name: Apply migrations
-        run: supabase db push
+        run: supabase db push --remote
