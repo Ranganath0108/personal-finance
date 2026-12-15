@@ -34,6 +34,10 @@ The script is safe to re-run: existing resources are skipped.
 
 Fork pull requests carry a different repository claim and match neither account.
 
+## API runtime config (task 7.10)
+
+Cloud Run gets `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `ALLOWED_ORIGINS` as environment variables from Terraform. CI passes them as `TF_VAR_*` from GitHub repository **variables**: `SUPABASE_PROJECT_REF` (already set for migrations; the URL is `https://<ref>.supabase.co`), `SUPABASE_ANON_KEY` (the publishable key) and `ALLOWED_ORIGINS` (the Vercel production URL, no trailing slash). All three are public values; the service-role key is never given to Cloud Run (D-27).
+
 ## Cloud Run spend cap (manual, D-20 / D-23)
 
 Not managed by Terraform. In the Cloud Console, Billing > Budgets & alerts, the budget `cloud-run-spend-cap` is scoped to project `ranganath-project` and the Cloud Run service only, ₹300 per month, spend cap enabled, alerts at 50/80/100%. When it triggers, new Cloud Run usage pauses until the next month or until the cap is lifted; nothing is deleted. Enforcement lags, so small overages are still billed. Change it only in the console.

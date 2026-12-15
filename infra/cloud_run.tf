@@ -27,6 +27,19 @@ resource "google_cloud_run_v2_service" "api" {
         }
         cpu_idle = true # CPU only while handling a request (request-based billing, free tier)
       }
+
+      env {
+        name  = "SUPABASE_URL"
+        value = var.supabase_url
+      }
+      env {
+        name  = "SUPABASE_ANON_KEY"
+        value = var.supabase_anon_key
+      }
+      env {
+        name  = "ALLOWED_ORIGINS"
+        value = var.allowed_origins
+      }
     }
   }
 
