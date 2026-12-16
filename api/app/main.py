@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from app.auth import CurrentUserDep
 from app.config import allowed_origins
 from app.db import UserDb
+from app.routes import accounts
 
 app = FastAPI(title="Personal Finance API")
 app.add_middleware(
@@ -13,6 +14,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+app.include_router(accounts.router)
 
 
 class Me(BaseModel):
