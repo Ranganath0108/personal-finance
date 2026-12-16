@@ -4,7 +4,10 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { UserName } from "@/components/user-name";
 
 // Each story adds its own entry here (Accounts, Transactions, Budgets, ...).
-const NAV = [{ href: "/", label: "Dashboard" }];
+const NAV = [
+  { href: "/", label: "Dashboard" },
+  { href: "/accounts", label: "Accounts" },
+];
 
 function NavLinks() {
   return NAV.map(({ href, label }) => (
