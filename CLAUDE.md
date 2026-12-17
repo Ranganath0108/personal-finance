@@ -60,7 +60,7 @@ The GitHub repo is public. Never commit secrets, keys or tokens (project IDs and
 Dark mode (use theme tokens), offline/PWA sync, quick-add expense (lightweight endpoint). Do not build in Phase 1.
 
 ## Pipeline (from day one)
-- PR: checks `web`, `api`, `api-docker` and `infra`, Vercel preview, and `terraform plan` for `infra/**` changes.
+- PR: checks `web`, `api`, `api-docker`, `infra`, `db` and `api-it`, Vercel preview, and `terraform plan` for `infra/**` changes.
 - Merge to main: Terraform apply, then build, push and deploy the API to Cloud Run with a live `/health` smoke test. The Vercel Git integration deploys production (D-21). Supabase migrations arrive in task 6.10.
 - Terraform runs only in GitHub Actions, never on laptops.
 - Artifact Registry keeps the 3 newest images (cleanup policy; free tier is 0.5 GB).
@@ -92,7 +92,7 @@ Done when a new tester can sign up, add accounts, log transactions, set budgets 
 - **Branch per story, PR per story.** Work on `story/s<N>-<name>` cut from `main`, one commit per task. When a story's last task is done, tell the user and ask before opening the PR (title = story name, description lists the tasks and ends with `Closes #<story issue>`, no Claude attribution). The user reviews and merges; then update local `main` and cut the next story branch.
 - **Exception, bootstrap:** tasks 1.1-1.5 (no remote yet) go directly on `main`. From 2.1 onward, use story branches.
 - **Ask before every commit.** Make the change, show what changed, and wait for the user's go-ahead before running `git commit`. This is a standing rule for all sessions; approval for one commit does not carry over to the next.
-- **Never push directly to `main`.** Always push a feature/story/temporary branch and get changes into `main` only through a PR that the user merges. Never force-push `main`. The only possible exception is the one-time initial push that creates `main` in the empty GitHub repo, and only with the user's explicit approval. Enforced by the `protect-main` ruleset: a PR is required and the checks `web`, `api`, `api-docker` and `infra` must pass. If a required job is renamed, update the ruleset.
+- **Never push directly to `main`.** Always push a feature/story/temporary branch and get changes into `main` only through a PR that the user merges. Never force-push `main`. The only possible exception is the one-time initial push that creates `main` in the empty GitHub repo, and only with the user's explicit approval. Enforced by the `protect-main` ruleset: a PR is required and the checks `web`, `api`, `api-docker`, `infra`, `db` and `api-it` must pass. If a required job is renamed, update the ruleset.
 - Don't push, create remotes or open PRs without asking first.
 
 ## Working style
