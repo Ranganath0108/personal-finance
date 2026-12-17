@@ -170,6 +170,13 @@ Format: **Context / Options / Decision / Why / Consequences**.
 - **Why later:** There is nothing worth packaging until the web app and API have real features.
 - **Consequences:** Self-hosters generate their own keys; nothing secret is committed. Hosted use (Vercel, Cloud Run, Supabase cloud) is unchanged. Self-hosting is best effort and not covered by the zero-cost hosting constraint, since users run it on their own machines.
 
+### D-32 (2026-12-17) `api-it` becomes a required check (issue #31)
+- **Context:** The `api-it` job runs the real API against Postgres and PostgREST. It passed on its first run on GitHub's runners (PR #32). The plan was to make it required only after it proved stable.
+- **Options considered:** wait for a few more PRs, or require it now.
+- **Decision:** Require it now, by adding `api-it` to the `protect-main` ruleset's required checks, which are now `web`, `api`, `api-docker`, `infra`, `db` and `api-it`.
+- **Why:** The run is short, uses the same script as local runs, and has no flaky parts (throwaway key, fresh containers). A required check that never runs would block PRs, but this workflow has no path filter, so it always runs.
+- **Consequences:** If it proves flaky, remove it from the ruleset (Settings > Rules) rather than ignoring red checks. Renaming the job means updating the ruleset.
+
 ## Free-tier limits (verified 2026-11-29, task 3.7)
 Re-check before relying on any number; providers change them. Sources are the providers' own pages.
 
