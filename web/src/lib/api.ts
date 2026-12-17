@@ -15,6 +15,7 @@ export type Account = {
   name: string;
   type: AccountType;
   opening_balance: string;
+  balance: string; // opening balance plus transactions, computed by the database
   archived_at: string | null;
   created_at: string;
 };

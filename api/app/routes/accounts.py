@@ -23,6 +23,8 @@ class Account(BaseModel):
     name: str
     type: AccountType
     opening_balance: Money
+    # Computed in Postgres (the account_balances view): opening balance plus transactions.
+    balance: Money
     archived_at: datetime | None
     created_at: datetime
 
@@ -51,10 +53,15 @@ def _unique_violation(err: APIError) -> bool:
     return err.json().get("code") == "23505"
 
 
+def _with_balance(db: UserDb, account_id: str) -> dict:
+    """Re-read one account from the view so write responses carry the balance too."""
+    return db.table("account_balances").select("*").eq("id", account_id).execute().data[0]
+
+
 @router.get("", response_model=list[Account], responses=_ERRORS)
 def list_accounts(_user: CurrentUserDep, db: UserDb, include_archived: bool = False):
     """The user's accounts, oldest first. Archived ones are hidden unless asked for."""
-    query = db.table("accounts").select("*").order("created_at")
+    query = db.table("account_balances").select("*").order("created_at")
     if not include_archived:
         query = query.is_("archived_at", "null")
     return query.execute().data
@@ -74,7 +81,7 @@ def create_account(body: AccountCreate, _user: CurrentUserDep, db: UserDb):
         if _unique_violation(err):
             raise _DUPLICATE_NAME from None
         raise
-    return rows[0]
+    return _with_balance(db, rows[0]["id"])
 
 
 @router.patch(
@@ -101,4 +108,4 @@ def update_account(account_id: UUID, body: AccountUpdate, _user: CurrentUserDep,
     # RLS hides other users' rows, so "not yours" and "does not exist" look the same.
     if not rows:
         raise HTTPException(404, "No such account")
-    return rows[0]
+    return _with_balance(db, rows[0]["id"])

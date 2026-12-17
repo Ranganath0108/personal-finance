@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { formatInr } from "@/lib/format";
 import {
   apiFetch,
   errorMessage,
@@ -166,6 +167,9 @@ function AccountRow({ account }: { account: Account }) {
       </span>
       <span className="flex items-center gap-4 text-sm">
         <span>{TYPE_LABEL[account.type]}</span>
+        <span className="font-medium tabular-nums">
+          {formatInr(account.balance)}
+        </span>
         {archived ? (
           <button
             onClick={() => update.mutate({ archived: false })}

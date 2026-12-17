@@ -8,6 +8,7 @@ ROW = {
     "name": "HDFC Savings",
     "type": "bank",
     "opening_balance": 1000.5,
+    "balance": 1024.75,
     "archived_at": None,
     "created_at": "2026-12-16T10:00:00+00:00",
 }
@@ -36,6 +37,13 @@ def test_list_hides_archived_by_default(client, use_db, auth_headers):
     assert calls(db, "is_") == [("archived_at", "null")]
 
 
+def test_list_reads_balances_from_the_view(client, use_db, auth_headers):
+    db = use_db([ROW])
+    r = client.get("/accounts", headers=auth_headers)
+    assert calls(db, "table") == [("account_balances",)]
+    assert Decimal(r.json()[0]["balance"]) == Decimal("1024.75")
+
+
 def test_list_can_include_archived(client, use_db, auth_headers):
     db = use_db([ROW])
     client.get("/accounts?include_archived=true", headers=auth_headers)
@@ -51,6 +59,18 @@ def test_create_sends_only_account_fields(client, use_db, auth_headers):
     assert calls(db, "insert") == [
         ({"name": "HDFC Savings", "type": "bank", "opening_balance": "1000.50"},)
     ]
+
+
+def test_writes_return_the_balance_from_the_view(client, use_db, auth_headers):
+    db = use_db([ROW])
+    r = client.post("/accounts", json={"name": "HDFC", "type": "bank"}, headers=auth_headers)
+    assert Decimal(r.json()["balance"]) == Decimal("1024.75")
+    # Written to the table, then re-read from the view.
+    assert [a[0] for a in calls(db, "table")] == ["accounts", "account_balances"]
+    db = use_db([ROW])
+    r = client.patch(f"/accounts/{ID}", json={"name": "X"}, headers=auth_headers)
+    assert Decimal(r.json()["balance"]) == Decimal("1024.75")
+    assert [a[0] for a in calls(db, "table")] == ["accounts", "account_balances"]
 
 
 def test_create_defaults_opening_balance_to_zero(client, use_db, auth_headers):
@@ -87,7 +107,8 @@ def test_archive_sets_a_timestamp(client, use_db, auth_headers):
     assert r.status_code == 200
     (changes,) = calls(db, "update")[0]
     assert set(changes) == {"archived_at"} and changes["archived_at"]
-    assert calls(db, "eq") == [("id", ID)]
+    # Once for the update, once for the re-read from the balances view.
+    assert calls(db, "eq") == [("id", ID), ("id", ID)]
 
 
 def test_restore_clears_the_timestamp(client, use_db, auth_headers):
