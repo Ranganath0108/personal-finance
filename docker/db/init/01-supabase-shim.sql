@@ -4,6 +4,10 @@
 create role anon nologin noinherit;
 create role authenticated nologin noinherit;
 create role service_role nologin noinherit bypassrls;
+-- The login role PostgREST connects as before switching to anon/authenticated per request.
+-- Throwaway password for the ephemeral test database; not a secret.
+create role authenticator login noinherit password 'postgres';
+grant anon, authenticated, service_role to authenticator;
 
 create schema extensions;
 create schema auth;
