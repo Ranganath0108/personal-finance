@@ -11,6 +11,12 @@ def supabase_url() -> str:
     return os.environ["SUPABASE_URL"].rstrip("/")
 
 
+def postgrest_url() -> str:
+    """Where PostgREST lives. Supabase serves it under /rest/v1; the integration tests
+    point SUPABASE_REST_URL straight at a PostgREST container instead."""
+    return os.environ.get("SUPABASE_REST_URL") or f"{supabase_url()}/rest/v1"
+
+
 def supabase_anon_key() -> str:
     """The public (publishable) key; user data is read with the user's own token."""
     return os.environ["SUPABASE_ANON_KEY"]

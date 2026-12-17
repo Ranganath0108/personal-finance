@@ -1,5 +1,6 @@
 # Local and CI Postgres for the database tests (task 6.8). Not the app's database.
 # Run everything with: docker/db/test.sh
+# The `it` profile adds PostgREST for the API integration tests: docker/api-it/run.sh
 services:
   db:
     build: docker/db
@@ -16,3 +17,22 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  # PostgREST, the same REST layer Supabase puts in front of Postgres. Only for the API
+  # integration tests, so it sits behind a profile and the pgTAP script never starts it.
+  postgrest:
+    profiles: ["it"]
+    image: postgrest/postgrest:v16.8
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Throwaway local password for the ephemeral database; not a secret.
+      PGRST_DB_URI: postgres://authenticator:postgres@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      # The public signing key (a JWKS) of the throwaway key docker/api-it/run.sh generates.
+      # Empty default so the pgTAP script, which never starts this service, still parses the file.
+      PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:-}
+    ports:
+      - "54331:3000"
