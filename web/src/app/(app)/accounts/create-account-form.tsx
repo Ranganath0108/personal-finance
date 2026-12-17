@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
-import { apiFetch, ApiError, type Account } from "@/lib/api";
+import { apiFetch, errorMessage, type Account } from "@/lib/api";
 
 const input = "w-full rounded border border-border px-3 py-2";
 
@@ -31,10 +31,7 @@ export function CreateAccountForm() {
     });
   }
 
-  const error =
-    create.error instanceof ApiError && create.error.status === 422
-      ? "Check the name and the opening balance (at most 2 decimals)."
-      : create.error?.message;
+  const error = errorMessage(create.error);
 
   return (
     <form
