@@ -46,3 +46,4 @@ Need anything else? Extend the shim (`docker/db/init/01-supabase-shim.sql`) in t
 | `categories` | system + own | own | `name`, `archived_at` | never (archive) |
 | `transactions` | own | own | everything except `kind` | never (soft delete via `deleted_at`) |
 | `budgets` | own | own | `amount` only | own |
+| `account_balances` (view) | own (runs with the caller's RLS) | no | no | no |
