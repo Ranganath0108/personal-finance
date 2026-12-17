@@ -19,6 +19,9 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+# Integration tests need real Postgres and PostgREST: run them with docker/api-it/run.sh.
+markers = ["integration: needs the Docker stack from docker/api-it/run.sh"]
+addopts = "-m 'not integration'"
 
 [tool.ruff]
 line-length = 100
