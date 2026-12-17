@@ -1,0 +1,28 @@
+name: api-it
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-it-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-it:
+    name: api-it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+      - run: uv sync --locked --project api
+      # The real API against Postgres (migrations applied) and PostgREST, with a throwaway
+      # signing key generated per run. Same script as locally.
+      # ponytail: not a required check yet; add `api-it` to the protect-main ruleset once it
+      # has been stable for a few PRs, as was done for `db`.
+      - run: ./docker/api-it/run.sh
