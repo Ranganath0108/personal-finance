@@ -28,6 +28,14 @@ export class ApiError extends Error {
   }
 }
 
+// Text to show a user for a failed API call.
+export function errorMessage(err: Error | null): string | undefined {
+  if (!err) return undefined;
+  return err instanceof ApiError && err.status === 422
+    ? "Check the name and the opening balance (at most 2 decimals)."
+    : err.message;
+}
+
 // Calls the FastAPI backend with the signed-in user's Supabase access token.
 // Client-side only: the token comes from the browser session.
 export async function apiFetch<T>(
